@@ -97,7 +97,7 @@ export default async function LotPage({ params }: { params: Promise<{ id: string
               { label: "Номер лота", value: lot.lotNumber },
               { label: "Stock", value: lot.stockNumber !== lot.lotNumber ? lot.stockNumber : "" },
               { label: "Дата торгов", value: <AuctionTime iso={lot.auctionAt} soon={soon} variant="lot" /> },
-              { label: "Документ", value: textValue(displayName(lot.titleDoc)) },
+              { label: "Документ", value: textValue(translate(lot.titleDoc)) },
               { label: "Локация", value: place },
               { label: "Дорожка", value: textValue(lot.lane) },
               { label: "Текущая ставка", value: lot.currentBid != null ? formatMoney(lot.currentBid) : "Не объявлена", price: true },
