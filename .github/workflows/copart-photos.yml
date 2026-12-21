@@ -1,0 +1,49 @@
+name: Диагностика галереи Copart
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnostics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: catalog
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: catalog/package-lock.json
+      - name: Установка зависимостей
+        run: npm ci --no-audit --no-fund
+      - name: Диагностика ответа галереи
+        run: |
+          printf '\nexport { directSearch, mapLot };\n' >> parsers/copart.ts
+          cat > tests/copart-gal-diag.ts <<'DIAGNOSTIC'
+          import {directSearch, mapLot} from '../parsers/copart';
+          import {auctionImageUrl} from '../lib/images';
+          async function main(){
+           const page=await directSearch(['vehicle_type_code:VEHTYPE_V'],0,10);
+           const lot=page.lots.map(x=>mapLot(x,'car')).find(x=>x && x.lotNumber);
+           if(!lot)throw Error('В первой странице нет обработанного лота');
+           console.log('Выбран один лот с первой страницы. Запрашиваем галерею один раз.');
+           const r=await fetch(`https://www.copart.com/public/data/lotdetails/solr/lotImages/${encodeURIComponent(lot.lotNumber)}`,{headers:{Accept:'application/json',Origin:'https://www.copart.com',Referer:`https://www.copart.com/lot/${encodeURIComponent(lot.lotNumber)}`,'X-Requested-With':'XMLHttpRequest'},redirect:'manual',signal:AbortSignal.timeout(12000)});
+           const type=r.headers.get('content-type')||'не указан'; console.log('HTTP:',r.status,'Тип ответа:',type.split(';')[0]);
+           if(!r.ok){console.log('Неуспешный HTTP-ответ; тест не предпринимает попыток обхода ограничений.');process.exitCode=1;return}
+           if(!type.includes('json')){console.log('Ответ не указан как JSON. Структура галереи не проверена.');process.exitCode=1;await r.body?.cancel();return}
+           const data:any=await r.json();
+           const content=data?.data?.imagesList?.content;
+           console.log('В ответе есть data.imagesList.content:',Array.isArray(content)?'да':'нет');
+           if(!Array.isArray(content)){console.log('Список в ожидаемой структуре отсутствует; нужен анализ совместимости формата.');return}
+           const typed=content.filter((x:any)=>x?.imageTypeEnum==='IMAGE'||x?.imageTypeCode==='IMG');
+           const usable=typed.filter((x:any)=>typeof x.fullUrl==='string'&&!!auctionImageUrl(x.fullUrl));
+           console.log('Записей:',content.length,'записей типа фото:',typed.length,'фото с поддерживаемой ссылкой:',usable.length);
+           console.log('Этот тест не доказывает, что остальные лоты имеют такой же набор изображений.');
+          }
+          main().catch(e=>{console.error('Не удалось выполнить проверку:',e instanceof Error?e.message:'Ошибка');process.exitCode=1});
+
+          DIAGNOSTIC
+          npx tsx tests/copart-gal-diag.ts
