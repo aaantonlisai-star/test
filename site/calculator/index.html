@@ -1,0 +1,1973 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head><script>window.CLIENT_MODE=true;document.documentElement.classList.add("client-mode");</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Калькулятор стоимости авто из США — Горизонт Авто</title>
+<meta name="description" content="Рассчитайте ориентировочную стоимость автомобиля из США с доставкой и таможенными платежами в Беларусь.">
+<meta name="theme-color" content="#b93249">
+<link rel="canonical" href="https://horizontauto.by/calculator/">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<style>
+:root {
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --accent: #ef4444;
+  --accent-dark: #dc2626;
+  --green: #16a34a;
+  --text: #0f172a;
+  --muted: #64748b;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --border: #e2e8f0;
+  --ring: rgba(37, 99, 235, 0.25);
+  --radius: 14px;
+  --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0 auto;
+  max-width: 1240px;
+  padding: 24px 16px 40px;
+  font-family: 'Manrope', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(1100px 300px at 50% -60px, rgba(37, 99, 235, 0.14), transparent),
+    radial-gradient(700px 240px at 90% 10%, rgba(239, 68, 68, 0.07), transparent),
+    #f1f5f9;
+  line-height: 1.45;
+}
+h1, h2, h3 { margin: 0; line-height: 1.2; }
+
+/* ===== Header ===== */
+.header { text-align: center; margin-bottom: 18px; }
+.header h1 {
+  font-size: clamp(24px, 3.4vw, 36px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  background: linear-gradient(90deg, var(--primary-dark), var(--accent-dark));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.us-style-subtitle { margin-top: 8px; color: var(--muted); font-size: 14px; }
+.us-style-tags { margin-top: 12px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.us-tag {
+  font-size: 12.5px; font-weight: 700; color: var(--primary-dark);
+  background: #eff6ff; border: 1px solid #dbeafe;
+  padding: 5px 12px; border-radius: 999px;
+}
+
+/* ===== Layout ===== */
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; align-items: start; }
+.form-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+.block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+}
+.block > h2 {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 17px; font-weight: 800; margin-bottom: 16px;
+}
+.block-number {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 8px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: #fff; font-size: 13px; font-weight: 800; flex: none;
+}
+
+/* ===== Rates row ===== */
+.rates-block { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
+.rates-block .input-group { flex: 1 1 200px; margin: 0; }
+.rates-block .mode-row { flex: 0 0 auto; padding-bottom: 10px; }
+
+/* ===== Inputs ===== */
+.input-group { margin-bottom: 14px; }
+.input-group:last-child { margin-bottom: 0; }
+.input-group > label, .commission-group > label {
+  display: block; font-size: 12.5px; font-weight: 700;
+  color: var(--muted); text-transform: uppercase;
+  letter-spacing: 0.04em; margin-bottom: 6px;
+}
+.input-wrapper { position: relative; display: flex; gap: 8px; align-items: stretch; }
+input[type="number"], input[type="text"], input[list], select {
+  width: 100%; height: 46px;
+  padding: 0 14px;
+  font: inherit; font-size: 15.5px; font-weight: 600; color: var(--text);
+  background: var(--surface-2);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s, background .15s;
+  min-width: 0;
+}
+input[list] { font-weight: 500; }
+input:focus, select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px var(--ring);
+  background: #fff;
+}
+input[readonly] { background: #f1f5f9; color: #334155; cursor: default; }
+input[readonly]:focus { border-color: var(--border); box-shadow: none; background: #f1f5f9; }
+body.manual-mode input[readonly]:not([data-manual-editable]) { background: #f1f5f9; }
+body.manual-mode input[data-manual-editable] {
+  background: #fffbeb; border-color: #fcd34d; cursor: text;
+}
+body.manual-mode input[data-manual-editable]:focus { border-color: #f59e0b; box-shadow: 0 0 0 4px rgba(245, 158, 11, .2); }
+.currency {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  font-size: 13px; font-weight: 800; color: var(--muted); pointer-events: none;
+}
+.input-wrapper .currency-static {
+  position: static; transform: none; align-self: center;
+  padding: 0 4px; flex: none; font-weight: 800; color: var(--muted); font-size: 14px;
+}
+input.has-suffix { padding-right: 58px; }
+.loading { font-size: 12px; color: var(--muted); font-weight: 600; }
+select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center;
+  padding-right: 36px; cursor: pointer;
+}
+input[type="number"] { -moz-appearance: textfield; }
+input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none; margin: 0;
+}
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.row-2 .input-group { margin: 0; }
+
+/* ===== Toggle switch ===== */
+.mode-row { display: flex; align-items: center; gap: 10px; }
+.mode-row > span { font-size: 13.5px; font-weight: 700; color: var(--muted); }
+.mode-switch { position: relative; display: inline-block; width: 46px; height: 26px; flex: none; }
+.mode-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+.mode-switch-slider {
+  position: absolute; inset: 0; cursor: pointer;
+  background: #cbd5e1; border-radius: 999px; transition: .2s;
+}
+.mode-switch-slider::before {
+  content: ""; position: absolute; height: 20px; width: 20px; left: 3px; top: 3px;
+  background: #fff; border-radius: 50%; transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.25);
+}
+.mode-switch input:checked + .mode-switch-slider { background: #f59e0b; }
+.mode-switch input:checked + .mode-switch-slider::before { transform: translateX(20px); }
+
+/* ===== Commission ===== */
+.commission-group { margin-top: 14px; }
+.commission-inputs select { font-weight: 600; }
+
+/* ===== Totals ===== */
+.total-group { margin-top: 18px; padding-top: 14px; border-top: 2px dashed var(--border); }
+.total-group > label {
+  display: block; font-size: 12.5px; font-weight: 800;
+  color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 8px;
+}
+.result-wrapper { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.result {
+  font-size: 30px; font-weight: 800; letter-spacing: -0.02em;
+  color: var(--primary-dark); font-variant-numeric: tabular-nums;
+}
+.result-wrapper .currency { position: static; transform: none; font-size: 16px; }
+.total-block { background: linear-gradient(135deg, #eff6ff, #ffffff 60%); border-color: #bfdbfe; }
+.final-result .result { font-size: clamp(28px, 4vw, 38px); color: var(--text); }
+.final-result .result.byn { color: var(--primary-dark); }
+.final-result .sep { width: 100%; height: 0; }
+.final-pair { display: flex; gap: 24px; flex-wrap: wrap; align-items: baseline; }
+.final-pair .cell { display: flex; align-items: baseline; gap: 8px; }
+
+/* ===== Engine options (segmented) ===== */
+.engine-options { display: flex; gap: 8px; flex-wrap: wrap; }
+.engine-options label {
+  flex: 1 1 auto; text-align: center;
+  padding: 9px 12px; border-radius: 10px;
+  border: 1.5px solid var(--border); background: var(--surface-2);
+  font-size: 13.5px; font-weight: 700; color: var(--muted);
+  cursor: pointer; transition: .15s; user-select: none; white-space: nowrap;
+}
+.engine-options input { position: absolute; opacity: 0; pointer-events: none; }
+.engine-options label:hover { border-color: #cbd5e1; }
+.engine-options label:has(input:checked),
+.engine-options label.on {
+  background: #eff6ff; border-color: var(--primary); color: var(--primary-dark);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+/* ===== Tariff editor (customs) ===== */
+details.tariff-editor {
+  border: 1.5px solid var(--border); border-radius: 12px;
+  background: var(--surface-2); margin-bottom: 16px; overflow: hidden;
+}
+details.tariff-editor summary {
+  cursor: pointer; padding: 12px 14px; font-weight: 800; font-size: 13.5px;
+  color: var(--primary-dark); list-style: none; display: flex; align-items: center; gap: 8px;
+}
+details.tariff-editor summary::-webkit-details-marker { display: none; }
+details.tariff-editor summary::before { content: "▸"; transition: transform .15s; }
+details[open].tariff-editor summary::before { transform: rotate(90deg); }
+.tariff-body { padding: 4px 14px 14px; border-top: 1px solid var(--border); }
+.tariff-row {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 10px 0; border-bottom: 1px dashed var(--border);
+}
+.tariff-row:last-child { border-bottom: none; }
+.tariff-row > label:first-child:not(:has(input)) {
+  flex: 0 0 130px; font-size: 13px; font-weight: 700; color: var(--muted);
+}
+.tariff-row select, .tariff-row input[type="number"] { flex: 1; height: 40px; min-width: 160px; }
+.tariff-row .radio-inline { display: flex; gap: 14px; flex-wrap: wrap; }
+.tariff-row .radio-inline label { font-size: 14px; font-weight: 600; display: flex; gap: 6px; align-items: center; cursor: pointer; }
+.tariff-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; }
+.tariff-hint { font-size: 12.5px; color: var(--muted); padding-top: 6px; }
+
+/* ===== Actions ===== */
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 48px; padding: 0 22px; border: none; border-radius: 12px;
+  font: inherit; font-size: 15px; font-weight: 800; cursor: pointer;
+  transition: transform .1s, box-shadow .15s, background .15s;
+}
+.btn:active { transform: translateY(1px); }
+.btn-primary {
+  color: #fff; background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  box-shadow: 0 6px 16px rgba(37, 99, 235, .3); flex: 1;
+}
+.btn-primary:hover { box-shadow: 0 8px 20px rgba(37, 99, 235, .4); }
+.btn-primary.copied { background: linear-gradient(135deg, #22c55e, var(--green)); box-shadow: 0 6px 16px rgba(22, 163, 74, .3); }
+
+/* ===== Settings / tariff editors ===== */
+details.settings { padding: 0; overflow: hidden; }
+details.settings summary {
+  cursor: pointer; padding: 16px 20px; font-weight: 800; font-size: 15px;
+  list-style: none; display: flex; align-items: center; gap: 8px; color: var(--text);
+}
+details.settings summary::-webkit-details-marker { display: none; }
+details.settings summary::before { content: "⚙"; }
+.settings-body { padding: 4px 20px 20px; border-top: 1px solid var(--border); }
+.settings-section { padding-top: 14px; }
+.settings-section h3 {
+  font-size: 13px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: .04em; color: var(--muted); margin-bottom: 10px;
+}
+.by-grid { display: grid; grid-template-columns: 110px repeat(3, 1fr); gap: 8px; align-items: center; }
+.by-grid .head { font-size: 12px; font-weight: 800; color: var(--muted); text-align: center; }
+.by-grid .rowhead { font-size: 13.5px; font-weight: 800; }
+.by-grid input { height: 40px; text-align: center; }
+.editor-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; }
+.editor-row .input-group { margin: 0; flex: 1 1 130px; }
+.editor-row .btn { height: 40px; padding: 0 16px; font-size: 13.5px; flex: 0 0 auto; }
+.btn-soft {
+  background: #eff6ff; color: var(--primary-dark);
+  border: 1.5px solid #bfdbfe; box-shadow: none;
+}
+.btn-soft:hover { background: #dbeafe; }
+.btn-danger-soft { background: #fef2f2; color: var(--accent-dark); border: 1.5px solid #fecaca; box-shadow: none; }
+.btn-danger-soft:hover { background: #fee2e2; }
+.settings-note { font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+
+/* ===== Breakdown panel ===== */
+.breakdown-panel {
+  position: sticky; top: 16px;
+  background: #0f172a; color: #e2e8f0;
+  border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 20px; overflow: hidden;
+}
+.breakdown-panel h2 { font-size: 15.5px; font-weight: 800; color: #fff; margin-bottom: 12px; }
+.breakdown-panel pre {
+  margin: 0; white-space: pre-wrap; word-break: break-word;
+  font-family: 'SF Mono', 'JetBrains Mono', Consolas, monospace;
+  font-size: 12.5px; line-height: 1.65; color: #cbd5e1;
+}
+.breakdown-panel .bp-hint { color: #64748b; font-style: italic; }
+
+/* ===== Responsive ===== */
+@media (max-width: 1020px) {
+  .layout { grid-template-columns: 1fr; }
+  .breakdown-panel { position: static; order: 2; }
+}
+@media (max-width: 560px) {
+  body { padding: 16px 10px 32px; }
+  .block { padding: 16px 14px; }
+  .row-2 { grid-template-columns: 1fr; }
+  .result { font-size: 26px; }
+  .by-grid { grid-template-columns: 84px repeat(3, 1fr); gap: 6px; }
+  .engine-options label { font-size: 12.5px; padding: 8px 9px; }
+  .tariff-row > label:first-child:not(:has(input)) { flex-basis: 100%; }
+}
+/* ===== Embed mode (лендинг) ===== */
+body.calc-embed { max-width: 780px; padding-top: 14px; background: transparent; }
+body.calc-embed .mode-row { display: none; }
+body.calc-embed .embed-fixed-commission {
+  height: 46px; display: flex; align-items: center; padding: 0 14px;
+  background: #f1f5f9; border: 1.5px solid var(--border); border-radius: 10px;
+  font-weight: 700; font-size: 15px; color: #334155;
+}
+
+/* Клиентская версия (client.html): блоки скрываются флагом client-mode */
+html.client-mode .client-hide { display: none !important; }
+
+@font-face{font-family:Golos;src:url('/assets/fonts/golos-text-cyrillic.woff2') format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:Unbounded;src:url('/assets/fonts/unbounded-cyrillic.woff2') format('woff2');font-weight:400 900;font-display:swap}
+:root{--primary:#b93249;--primary-dark:#92263a;--accent:#b93249;--accent-dark:#92263a;--text:#1c1418;--muted:#7d7278;--surface:#fff;--surface-2:#fbf7f8;--border:#ece2e5;--ring:rgba(185,50,73,.14);--radius:18px;--shadow:0 12px 32px rgba(41,21,28,.06);--shadow-sm:0 3px 12px rgba(41,21,28,.05)}
+body{font-family:Golos,system-ui,sans-serif;max-width:none;padding:0;background:#fff;color:var(--text)}
+.hz-nav{border-bottom:1px solid var(--border);background:#fff}
+.hz-nav__in{max-width:1200px;margin:auto;padding:0 22px;min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.hz-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#1c1418}
+.hz-brand img{width:40px;height:29px;object-fit:contain}
+.hz-brand strong{font-family:Unbounded,Golos,sans-serif;font-size:16px;line-height:1;white-space:nowrap}
+.hz-brand strong i{font-style:normal;color:var(--primary)}
+.hz-brand small{display:block;font-family:Golos,sans-serif;letter-spacing:.2em;font-size:9px;color:var(--muted);margin-top:5px}
+.hz-back{font-weight:600;color:var(--text);text-decoration:none;border:1px solid var(--border);padding:10px 16px;border-radius:999px;font-size:14px;white-space:nowrap}
+.hz-back:hover{color:var(--primary);border-color:var(--primary)}
+.hz-wrap{max-width:1200px;padding:0 22px 64px;margin:auto}
+.header{text-align:left;margin:52px 0 32px;max-width:850px}
+.header .hz-eyebrow{display:inline-block;color:var(--primary);background:#fdf2f4;padding:7px 13px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin-bottom:16px}
+.header h1{font-family:Unbounded,Golos,sans-serif;font-size:clamp(24px,3vw,38px);line-height:1.18;background:none;-webkit-text-fill-color:initial;color:#1c1418;letter-spacing:-.025em}
+.us-style-subtitle{font-size:16px;line-height:1.6;margin-top:12px;max-width:700px}
+.us-style-tags{justify-content:flex-start;margin-top:18px}
+.us-tag{background:#fdf2f4;border-color:#f8e7eb;color:#92263a}
+.layout{grid-template-columns:minmax(0,1fr) minmax(320px,390px);gap:20px}
+.block{box-shadow:var(--shadow);padding:24px;border-radius:18px}
+.block>h2{font-family:Unbounded,Golos,sans-serif;font-size:16px;line-height:1.4}
+.block-number{border-radius:9px;background:#b93249}
+input[type=number],input[type=text],input[list],select{background:#fff;border-color:var(--border);color:var(--text)}
+input:focus,select:focus{border-color:var(--primary)!important;box-shadow:0 0 0 3px var(--ring)!important;outline:0}
+.engine-options label:has(input:checked),.engine-options label.on{background:#fdf2f4;border-color:var(--primary);color:var(--primary-dark)}
+.btn-primary{background:#b93249;border-radius:999px;box-shadow:0 8px 22px rgba(185,50,73,.18)}
+.btn-soft{background:#fdf2f4;color:#92263a;border-color:#f8e7eb}.btn-soft:hover{background:#f8e7eb}
+.breakdown-panel{background:#fdf7f8;color:#1c1418;border:1px solid #ece2e5;border-radius:18px;padding:24px;box-shadow:0 12px 32px rgba(41,21,28,.06)}
+#settings-panel[hidden]{display:none!important}
+.breakdown-panel h2{font-family:Unbounded,Golos,sans-serif;line-height:1.4;color:#1c1418}
+.breakdown-panel pre{color:#463c41;font-family:Golos,system-ui,sans-serif;font-size:13px;line-height:1.65}
+.final-pair .currency{position:static;transform:none}
+.hz-note{color:#6c5f64;font-size:13px;line-height:1.6;margin:18px 0 0;padding:14px 16px;background:#fdf2f4;border-radius:12px}
+.hz-rate{font-size:13px;color:#62545a;margin:0 0 16px}
+.hz-footer{background:#160f13;color:rgba(255,255,255,.75);padding:28px 22px;font-size:13px}
+.hz-footer>div{max-width:1156px;margin:auto;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+.hz-footer a{color:#fff}
+@media(max-width:1020px){.layout{grid-template-columns:1fr}.breakdown-panel{position:static}}
+@media(max-width:560px){body{padding:0}.hz-nav__in{min-height:68px;padding:0 16px}.hz-wrap{padding:0 16px 40px}.header{margin:32px 0 24px}.hz-brand strong{font-size:14px}.hz-back{font-size:12px;padding:9px 12px}.block,.breakdown-panel{padding:18px 16px}.header h1{font-size:25px}.us-style-subtitle{font-size:14px}.by-grid{overflow-x:auto}.layout{gap:14px}}
+
+
+/* Заявка на подбор: те же поля и состояния, что и на главной */
+.hz-lead{--brand:#b93249;--brand-dd:#861e32;--ink:#1c1418;--ink-2:#463c41;--muted:#7d7278;--line:#ece2e5;--soft:#faf6f7;--tint:#fdf2f4;--fb:Golos,system-ui,sans-serif;position:relative;background:linear-gradient(135deg,var(--brand),var(--brand-dd));color:#fff;padding:80px 22px;overflow:hidden}
+.hz-lead .cnt__deco,.hz-lead .cnt__deco2{position:absolute;width:500px;height:500px;border-radius:50%;border:1px solid rgba(255,255,255,.13);right:-180px;top:-200px;pointer-events:none}
+.hz-lead .cnt__deco2{width:300px;height:300px;left:-130px;right:auto;top:auto;bottom:-160px}
+.hz-lead .wrap{max-width:1156px;margin:auto}
+.hz-lead .cnt__in{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.hz-lead .eyebrow{font-size:11px;letter-spacing:.16em;font-weight:800;text-transform:uppercase;color:rgba(255,255,255,.85);margin-bottom:14px}
+.hz-lead h2,.hz-lead h3{font-family:Unbounded,Golos,sans-serif;line-height:1.25}
+.hz-lead h2{font-size:clamp(25px,3vw,36px);color:#fff;letter-spacing:-.02em}
+.hz-lead .cnt__lead{margin:18px 0 0;font-size:16px;color:rgba(255,255,255,.82);line-height:1.6}
+.hz-lead .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.hz-lead [hidden]{display:none!important}
+.hz-lead .form{background:#fff;border-radius:24px;padding:32px;box-shadow:0 28px 70px rgba(0,0,0,.2);color:var(--ink);min-width:0}
+.hz-lead .form h3{font-size:20px;margin:0 0 8px}
+.hz-lead .form__sub{font-size:13.5px;color:var(--muted);margin:0 0 24px;line-height:1.5}
+.hz-lead .fg{margin-bottom:16px}
+.hz-lead .fg label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-2);margin-bottom:7px;text-transform:none;letter-spacing:0}
+.hz-lead .fg label i{color:var(--brand);font-style:normal}
+.hz-lead .fi{width:100%;height:auto;padding:13px 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);font:inherit;font-size:14.5px;color:var(--ink)}
+.hz-lead .fi:focus{outline:0;border-color:var(--brand);background:#fff;box-shadow:0 0 0 4px rgba(185,50,73,.09)}
+.hz-lead .fi::placeholder{color:#b3a8ac}.hz-lead textarea.fi{resize:vertical;min-height:82px}
+.hz-lead select.fi{cursor:pointer}.hz-lead .fi.err{border-color:var(--brand);background:#fff5f7}
+.hz-lead .f2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hz-lead .cons{display:flex;gap:11px;align-items:flex-start;margin:18px 0 20px;font-size:12.3px;color:var(--muted);line-height:1.5}
+.hz-lead .cons input{width:19px;height:19px;flex:none;margin:1px 0 0;accent-color:var(--brand);cursor:pointer}
+.hz-lead .cons a{color:var(--brand);text-decoration:underline}
+.hz-lead .btn{width:100%;height:auto;min-height:48px;padding:14px 20px;border-radius:999px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;white-space:normal}
+.hz-lead .btn--p{background:var(--brand);color:#fff}.hz-lead .btn--o{border:1px solid var(--line);background:#fff;color:var(--ink)}
+.hz-lead .btn[disabled]{opacity:.6;cursor:default}.hz-lead .form__note{margin:14px 0 0;font-size:12px;color:var(--muted);text-align:center;line-height:1.5}
+.hz-lead .ok{display:none;text-align:center;padding:12px 0}.hz-lead .ok.on{display:block}
+.hz-lead .ok__ic{width:64px;height:64px;border-radius:50%;background:var(--tint);color:var(--brand);display:flex;align-items:center;justify-content:center;margin:0 auto 20px}
+.hz-lead .ok p{font-size:14px;color:var(--ink-2);margin:0 0 18px}.hz-lead .ok textarea{width:100%;min-height:130px;padding:14px;border:1px dashed var(--line);border-radius:12px;font-size:12px;resize:vertical}
+.hz-lead .ok__ic .ic-err{display:none}.hz-lead .ok--err .ok__ic .ic-ok{display:none}.hz-lead .ok--err .ok__ic .ic-err{display:block}
+.hz-lead .ok__btns{display:flex;flex-direction:column;gap:10px}.hz-lead .ok__hint{font-size:12px!important;color:var(--muted)!important;margin-top:14px!important}
+@media(max-width:850px){.hz-lead{padding:56px 18px}.hz-lead .cnt__in{grid-template-columns:1fr;gap:28px}}
+@media(max-width:560px){.hz-lead .form{padding:22px 18px}.hz-lead .f2{grid-template-columns:1fr;gap:0}}
+
+</style>
+<script>if(new URLSearchParams(location.search).get('lotembed')==='1'){document.documentElement.classList.add('hz-lot-embed')}</script><style>html.hz-lot-embed .hz-nav,html.hz-lot-embed .hz-lead,html.hz-lot-embed .hz-footer,html.hz-lot-embed header.header{display:none!important}html.hz-lot-embed .hz-wrap{padding-top:12px}</style></head>
+<body>
+<div class="hz-nav"><div class="hz-nav__in">
+  <a class="hz-brand" href="/" aria-label="Горизонт Авто — главная"><img src="/assets/img/logo-mark.webp" alt="" width="40" height="29"><strong>ГОРИЗОНТ<i>&nbsp;АВТО</i><small>АВТО ПОД ЗАКАЗ</small></strong></a>
+  <a class="hz-back" href="/">← На главную</a>
+</div></div>
+<div class="hz-wrap">
+<header class="header"><span class="hz-eyebrow">Горизонт Авто · США</span>
+<h1>Калькулятор стоимости автомобиля из США</h1>
+<div class="us-style-subtitle">Рассчитайте ориентировочную стоимость автомобиля из США с доставкой и таможенным оформлением в Беларуси.</div>
+
+</header>
+<p class="hz-rate" id="hz-rate" role="status">Загружаем курсы НБ РБ…</p>
+<main class="layout">
+  <div class="form-col">
+
+    <!-- Курсы и режим -->
+    <section class="block rates-block client-hide">
+      <div class="input-group">
+        <label for="kurs">Курс USD/BYN</label>
+        <div class="input-wrapper">
+          <input type="number" id="kurs" value="3.04" step="0.0001" min="0" readonly data-manual-editable oninput="calculate()">
+          <span class="currency">BYN/$</span>
+        </div>
+        <span id="kurs-loading" class="loading">загрузка курса…</span>
+      </div>
+      <div class="input-group">
+        <label for="kurs2">Курс EUR/USD</label>
+        <div class="input-wrapper">
+          <input type="number" id="kurs2" value="1.0764" step="0.0001" min="0" readonly data-manual-editable oninput="calculateRbCustoms()">
+          <span class="currency">USD/€</span>
+        </div>
+        <span id="kurs-loading2" class="loading">загрузка курса…</span>
+      </div>
+      <div class="mode-row">
+        <span>Ручной режим</span>
+        <label class="mode-switch">
+          <input type="checkbox" id="manual-mode-toggle" onchange="toggleManualMode()">
+          <span class="mode-switch-slider"></span>
+        </label>
+      </div>
+    </section>
+
+    <!-- Блок 1: расходы по Америке -->
+    <section class="block">
+      <h2><span class="block-number">1</span> Расходы по Америке</h2>
+
+      <div class="input-group">
+        <label for="Q">Ставка на аукционе</label>
+        <div class="input-wrapper">
+          <input type="number" id="Q" value="0" min="0" step="1" inputmode="decimal" oninput="onBidInput()">
+          <span class="currency">$</span>
+        </div>
+      </div>
+
+      <div class="input-group client-hide">
+        <label for="W">Аукционный сбор</label>
+        <div class="input-wrapper">
+          <input type="number" id="W" value="0" min="0" step="1" readonly data-manual-editable oninput="calculateRbCustoms()">
+          <span class="currency">$</span>
+        </div>
+        <span class="loading">по твоей таблице сборов • live-ставка</span>
+      </div>
+
+      <div class="input-group">
+        <label for="auction-company-select">Аукцион и доставка в порт погрузки</label>
+        <div class="input-wrapper" style="margin-bottom:8px;">
+          <select id="auction-company-select" onchange="updateAuctionCompany()">
+            <option value="Copart">Copart</option>
+            <option value="IAAI">IAAI</option>
+          </select>
+        </div>
+        <div class="input-wrapper">
+          <input id="auction-location-select" list="auction-location-list" placeholder="Локация аукциона (ввод с поиском)…" oninput="updateAuctionLocation()">
+          <datalist id="auction-location-list"></datalist>
+        </div>
+        <div class="input-wrapper client-hide" style="margin-top:8px;">
+          <input type="number" id="E" value="0" min="0" step="1" readonly data-manual-editable oninput="calculate()">
+          <span class="currency">$</span>
+          <span id="auction-loading" class="loading" style="position:static;transform:none;align-self:center;margin-left:6px;"></span>
+        </div>
+        
+      </div>
+
+      <div class="input-group">
+        <label for="vehicle-type-select">Габариты</label>
+        <div class="input-wrapper">
+          <select id="vehicle-type-select" onchange="updateSize()">
+            <option value="Regular">Седан</option>
+            <option value="Large">Кроссовер</option>
+            <option value="Oversize">Внедорожник</option>
+          </select>
+        </div>
+        
+      </div>
+
+      <div class="input-group">
+        <label for="port-select">Порт назначения</label>
+        <div class="input-wrapper">
+          <select id="port-select" onchange="updatePort()">
+            <option value="Poti">Поти, Грузия</option>
+            <option value="Klaipeda">Клайпеда, Литва</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row-2 client-hide">
+        <div class="input-group">
+          <label for="R">Доставка морем</label>
+          <div class="input-wrapper">
+            <input type="number" id="R" value="0" min="0" step="1" readonly data-manual-editable oninput="calculate()">
+            <span class="currency">$</span>
+          </div>
+        </div>
+        <div class="input-group">
+          <label for="T">Доставка в Беларусь</label>
+          <div class="input-wrapper">
+            <input type="number" id="T" value="0" min="0" step="1" readonly data-manual-editable oninput="calculate()">
+            <span class="currency">$</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="commission-group client-hide">
+        <label>Комиссия банка</label>
+        <div class="commission-inputs">
+          <select id="transfer-commission-select" onchange="updateTransferCommission()">
+            <option value="bank">Банк — 130$ + 3.6%</option>
+            <option value="cash">Наличные — 3.5%</option>
+            <option value="crypto">Крипта — 2.5%</option>
+          </select>
+          <input type="hidden" id="Y" value="3.6">
+          <input type="hidden" id="Y1" value="130">
+        </div>
+      </div>
+
+      <div class="input-group client-hide" style="margin-top:14px;">
+        <label for="U">Услуга компании</label>
+        <div class="input-wrapper">
+          <input type="number" id="U" value="450" min="0" step="1" readonly data-manual-editable oninput="calculate()">
+          <span class="currency">BYN</span>
+        </div>
+      </div>
+
+      <div class="total-group client-hide">
+        <label>Итого расходы по Америке</label>
+        <div class="result-wrapper">
+          <span class="result" id="P">0.00</span>
+          <span class="currency">$</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Блок 2: таможня -->
+    <section class="block">
+      <h2><span class="block-number">2</span> Таможенные расходы</h2>
+
+      <details class="tariff-editor" open>
+        <summary>Таможенный калькулятор РБ (физлицо, личное пользование)</summary>
+        <div class="tariff-body">
+          <div class="tariff-row">
+            <label for="rb-age">Возраст авто</label>
+            <select id="rb-age" onchange="calculateRbCustoms()">
+              <option value="0">менее 3-х лет</option>
+              <option value="1" selected>от 3-х до 5 лет</option>
+              <option value="2">более 5 лет</option>
+            </select>
+          </div>
+          <div class="tariff-row">
+            <label>Двигатель</label>
+            <div class="engine-options">
+              <label><input type="radio" name="rb-engine" value="fuel" checked onchange="onEngineChange()">Бензин / Дизель</label>
+              <label><input type="radio" name="rb-engine" value="hybrid" onchange="onEngineChange()">Гибрид HEV / PHEV</label>
+              <label><input type="radio" name="rb-engine" value="bev" onchange="onEngineChange()">Электро BEV</label>
+            </div>
+          </div>
+          <div class="tariff-row" id="rb-volume-row">
+            <label for="rb-volume">Объём ДВС, см³</label>
+            <select id="rb-volume" onchange="calculateRbCustoms()"></select>
+          </div>
+          <div class="tariff-row" id="rb-discount-row">
+            <label><input id="rb-discount" type="checkbox" checked onchange="calculateRbCustoms()"> Льгота 50% (Указ №140)</label>
+          </div>
+          <div class="tariff-hint" id="rb-engine-hint"></div>
+        </div>
+      </details>
+
+      <div class="input-group client-hide">
+        <label for="A" id="A-label">Таможенный платёж (пошлина)</label>
+        <div class="input-wrapper">
+          <input type="number" id="A" value="0" min="0" step="0.01" readonly data-manual-editable oninput="calculate()">
+          <span class="currency">€</span>
+        </div>
+      </div>
+
+      <div class="row-2 client-hide">
+        <div class="input-group">
+          <label for="S">Утилизационный сбор</label>
+          <div class="input-wrapper">
+            <input type="number" id="S" value="0" min="0" step="0.01" readonly data-manual-editable oninput="calculate()">
+            <span class="currency">BYN</span>
+          </div>
+        </div>
+        <div class="input-group">
+          <label for="D">Таможенный сбор</label>
+          <div class="input-wrapper">
+            <input type="number" id="D" value="0" min="0" step="0.01" readonly data-manual-editable oninput="calculate()">
+            <span class="currency">BYN</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-group client-hide">
+        <label for="F">Расходы на СВХ</label>
+        <div class="input-wrapper">
+          <input type="number" id="F" value="400" min="0" step="1" readonly data-manual-editable oninput="calculate()">
+          <span class="currency">BYN</span>
+        </div>
+      </div>
+
+      <div class="total-group client-hide">
+        <label>Итого таможенные расходы</label>
+        <div class="result-wrapper">
+          <span class="result" id="O">0.00</span>
+          <span class="currency">$</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Блок 3: итог -->
+    <section class="block total-block">
+      <h2><span class="block-number">3</span> Итоговая стоимость</h2>
+      <div class="final-result">
+        <label style="display:block;font-size:12.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px;">Общая сумма</label>
+        <div class="final-pair">
+          <div class="cell"><span class="result" id="J">0.00</span><span class="currency">$</span></div>
+          <div class="cell"><span class="result byn" id="J_byn">0.00</span><span class="currency">BYN</span></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button class="btn btn-primary copy-btn" onclick="copyResults()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M8 17.929H6c-1.105 0-2-.912-2-2.036V5.036C4 3.91 4.895 3 6 3h8c1.105 0 2 .911 2 2.036v1.866m-6 .17h8c1.105 0 2 .91 2 2.035v10.857C20 21.09 19.105 22 18 22h-8c-1.105 0-2-.911-2-2.036V9.107c0-1.124.895-2.036 2-2.036z"></path>
+        </svg>
+        Копировать результаты
+      </button>
+    </div>
+
+    <!-- Настройки и тарифы -->
+    <details class="block settings" id="settings-panel" hidden>
+      <summary>⚙ Настройки и тарифы</summary>
+      <div class="settings-body">
+
+        <div class="settings-section">
+          <h3>Доставка из порта в Беларусь, $</h3>
+          <div class="by-grid">
+            <div></div>
+            <div class="head">Седан</div>
+            <div class="head">Кроссовер</div>
+            <div class="head">Внедорожник</div>
+            <div class="rowhead">Поти</div>
+            <input type="number" id="by-Poti-Regular" data-by="Poti" data-size="Regular" oninput="onByDeliveryInput()">
+            <input type="number" id="by-Poti-Large" data-by="Poti" data-size="Large" oninput="onByDeliveryInput()">
+            <input type="number" id="by-Poti-Oversize" data-by="Poti" data-size="Oversize" oninput="onByDeliveryInput()">
+            <div class="rowhead">Клайпеда</div>
+            <input type="number" id="by-Klaipeda-Regular" data-by="Klaipeda" data-size="Regular" oninput="onByDeliveryInput()">
+            <input type="number" id="by-Klaipeda-Large" data-by="Klaipeda" data-size="Large" oninput="onByDeliveryInput()">
+            <input type="number" id="by-Klaipeda-Oversize" data-by="Klaipeda" data-size="Oversize" oninput="onByDeliveryInput()">
+          </div>
+          <div class="settings-note">Сохраняется автоматически.</div>
+        </div>
+
+        <div class="settings-section">
+          <h3>Морские ставки (штат → порт → габарит), $</h3>
+          <div class="editor-row">
+            <div class="input-group"><label for="editor-state">Штат</label><select id="editor-state" onchange="prefillSeaRate()"></select></div>
+            <div class="input-group"><label for="editor-port">Порт</label>
+              <select id="editor-port" onchange="prefillSeaRate()">
+                <option value="Poti">Поти</option>
+                <option value="Klaipeda">Клайпеда</option>
+              </select>
+            </div>
+            <div class="input-group"><label for="editor-vehicle">Габарит</label>
+              <select id="editor-vehicle" onchange="prefillSeaRate()">
+                <option value="Sedan">Седан</option>
+                <option value="Crossover">Кроссовер</option>
+                <option value="SUV">Внедорожник</option>
+              </select>
+            </div>
+            <div class="input-group"><label for="editor-sea-price">Цена</label><input type="number" id="editor-sea-price" min="0" step="1" placeholder="—"></div>
+            <button class="btn btn-soft" onclick="saveSeaRate()">Сохранить</button>
+          </div>
+          <div class="settings-note">Если ставки для штата нет — берётся базовая по порту. Ноль в таблице = «нет данных», сработает базовая.</div>
+        </div>
+
+        <div class="settings-section">
+          <h3>Доставка от локации аукциона до порта, $</h3>
+          <div class="editor-row">
+            <div class="input-group"><label for="editor-auction-company">Аукцион</label>
+              <select id="editor-auction-company" onchange="onEditorCompanyChange()">
+                <option value="Copart">Copart</option>
+                <option value="IAAI">IAAI</option>
+              </select>
+            </div>
+            <div class="input-group" style="flex:2 1 240px;"><label for="editor-auction-location">Локация</label>
+              <input id="editor-auction-location" list="editor-auction-location-list" placeholder="Начни вводить…" oninput="prefillAuctionRate()">
+              <datalist id="editor-auction-location-list"></datalist>
+            </div>
+          </div>
+          <div class="editor-row" style="margin-top:8px;">
+            <div class="input-group"><label for="editor-price-Regular">Седан</label><input type="number" id="editor-price-Regular" min="0" step="1"></div>
+            <div class="input-group"><label for="editor-price-Large">Кроссовер</label><input type="number" id="editor-price-Large" min="0" step="1"></div>
+            <div class="input-group"><label for="editor-price-Oversize">Внедорожник</label><input type="number" id="editor-price-Oversize" min="0" step="1"></div>
+            <button class="btn btn-soft" onclick="saveAuctionRate()">Сохранить</button>
+          </div>
+        </div>
+
+        <div class="settings-section" style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-danger-soft" onclick="resetTariffs()">Сбросить тарифы к стандартным</button>
+        </div>
+
+      </div>
+    </details>
+
+  </div>
+
+  <aside class="breakdown-panel">
+    <h2>Просчёт по сделке</h2>
+    <pre id="calc-breakdown"><span class="bp-hint">Заполните параметры для расчёта.</span></pre>
+  </aside>
+</main>
+<p class="hz-note">Расчёт предварительный и не является публичной офертой. Обязательно выберите точную локацию аукциона: без неё стоимость доставки может быть неполной. Курсы, тарифы и таможенные платежи могут измениться; точную стоимость уточняйте у специалиста.</p>
+</div>
+<!-- ================= CONTACT ================= -->
+<section class="cnt hz-lead" id="contact">
+  <div class="cnt__deco"></div><div class="cnt__deco2"></div>
+  <div class="wrap cnt__in">
+    <div>
+      <div class="eyebrow">Заявка</div>
+      <h2>Рассчитаем стоимость под ключ по вашей модели</h2>
+      <p class="cnt__lead">Напишите, какое авто ищете и какой бюджет. Пришлём подходящие варианты с площадок и полный расчёт: авто, сборы, доставка, таможня и ремонт.</p>
+    </div>
+
+    <div class="form">
+      <form id="leadForm" action="/lead.php" method="post" novalidate>
+        <div class="hp" aria-hidden="true"><label>Не заполняйте это поле<input type="text" id="fwebsite" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <h3>Заявка на подбор</h3>
+        <p class="form__sub">Заполните форму — заявка сразу придёт нам, и мы свяжемся с вами по указанному номеру.</p>
+        <div class="f2">
+          <div class="fg"><label for="fname">Имя <i>*</i></label><input class="fi" id="fname" name="name" type="text" placeholder="Как к вам обращаться" required></div>
+          <div class="fg"><label for="fphone">Телефон <i>*</i></label><input class="fi" id="fphone" name="phone" type="tel" placeholder="+375 __ ___-__-__" required></div>
+        </div>
+        <div class="f2">
+          <div class="fg"><label for="fdir">Откуда везти</label>
+            <select class="fi" id="fdir" name="dir">
+              <option>Пока не знаю</option>
+              <option>США</option>
+              <option>Южная Корея</option>
+              <option>Китай</option>
+            </select>
+          </div>
+          <div class="fg"><label for="fbudget">Бюджет под ключ</label>
+            <select class="fi" id="fbudget" name="budget">
+              <option>до $10 000</option>
+              <option selected>$10 000 – 15 000</option>
+              <option>$15 000 – 20 000</option>
+              <option>$20 000 – 30 000</option>
+              <option>от $30 000</option>
+            </select>
+          </div>
+        </div>
+        <div class="fg"><label for="fcar">Марка, модель или ссылка на лот</label><input class="fi" id="fcar" name="car" type="text" placeholder="Например: Chevrolet Equinox 2024+ или ссылка на Copart"></div>
+        <div class="fg"><label for="fcomment">Комментарий</label><textarea class="fi" id="fcomment" name="comment" placeholder="Комплектация, пробег, цвет, сроки — всё, что важно"></textarea></div>
+        <label class="cons"><input type="checkbox" id="fconsent" name="consent" value="1" required><span>Соглашаюсь с условиями обработки персональных данных в соответствии с <a href="/politika.html" target="_blank" rel="noopener">политикой обработки персональных данных</a>.</span></label>
+        <button type="submit" class="btn btn--p btn--full" id="leadSubmit"><span id="leadSubmitLabel">Отправить заявку</span>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11m0 0-4.5-4.5M13 8l-4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <p class="form__note">Консультация и подбор вариантов — бесплатно. Не передаём контакты третьим лицам.</p>
+      </form>
+
+      <div class="ok" id="okBox">
+        <div class="ok__ic">
+          <svg class="ic-ok" width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="ic-err" width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 7v7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.3" fill="currentColor"/></svg>
+        </div>
+        <h3 id="okTitle">Заявка отправлена!</h3>
+        <p id="okDesc">Мы получили заявку и свяжемся с вами в ближайшее время.</p>
+        <textarea id="okText" readonly hidden aria-label="Текст заявки"></textarea>
+        <div class="ok__btns">
+          <a id="okTg" href="https://t.me/horizontauto" target="_blank" rel="noopener" class="btn btn--p btn--full" hidden>Отправить в Telegram</a>
+          <a id="okCall" href="tel:+375255002922" class="btn btn--o btn--full" hidden>Позвонить +375 25 500-29-22</a>
+          <button type="button" id="okCopy" class="btn btn--o btn--full" hidden>Скопировать текст заявки</button>
+          <button type="button" id="okBack" class="btn btn--o btn--full">Отправить ещё одну заявку</button>
+        </div>
+        <p class="ok__hint">Или просто позвоните: <a href="tel:+375255002922" style="color:var(--brand);font-weight:600">+375 25 500-29-22</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="hz-footer"><div><span>© Горизонт Авто · ИП Лисай Антон Дмитриевич</span><span><a href="tel:+375255002922">+375 25 500-29-22</a> · <a href="/politika.html">Политика обработки данных</a></span></div></footer>
+<script>
+const TARIFFS = {"copart":{"ABILENE - Texas - Copart":{"Regular":350,"Large":350,"Oversize":500},"ADELANTO - California - Copart":{"Regular":300,"Large":300,"Oversize":450},"ADP TOWING MAUI - Hawaii - Copart":{"Regular":2250,"Large":2250,"Oversize":2400},"AKRON - Ohio - Copart":{"Regular":550,"Large":550,"Oversize":700},"ALBANY - New York - Copart":{"Regular":275,"Large":275,"Oversize":425},"ALBUQUERQUE - New Mexico - Copart":{"Regular":600,"Large":600,"Oversize":750},"ALTOONA - Pennsylvania - Copart":{"Regular":450,"Large":450,"Oversize":600},"AMARILLO - Texas - Copart":{"Regular":525,"Large":525,"Oversize":675},"ANDREWS - Texas - Copart":{"Regular":425,"Large":425,"Oversize":575},"ANTELOPE - California - Copart":{"Regular":400,"Large":400,"Oversize":550},"APPLETON - Wisconsin - Copart":{"Regular":375,"Large":375,"Oversize":525},"ATLANTA EAST - Georgia - Copart":{"Regular":350,"Large":350,"Oversize":500},"ATLANTA NORTH - Georgia - Copart":{"Regular":325,"Large":325,"Oversize":475},"ATLANTA SOUTH - Georgia - Copart":{"Regular":300,"Large":300,"Oversize":450},"ATLANTA WEST - Georgia - Copart":{"Regular":300,"Large":300,"Oversize":450},"AUSTIN - Texas - Copart":{"Regular":250,"Large":250,"Oversize":400},"Augusta - Georgia - Copart":{"Regular":275,"Large":275,"Oversize":425},"BAKERSFIELD - California - Copart":{"Regular":350,"Large":350,"Oversize":500},"BALTIMORE - Maryland - Copart":{"Regular":325,"Large":325,"Oversize":475},"BALTIMORE EAST - Maryland - Copart":{"Regular":325,"Large":325,"Oversize":475},"BATON ROUGE - Louisiana - Copart":{"Regular":350,"Large":350,"Oversize":500},"BILLINGS - Montana - Copart":{"Regular":850,"Large":850,"Oversize":1000},"BIRMINGHAM - Alabama - Copart":{"Regular":375,"Large":375,"Oversize":525},"BISMARCK - North Dakota - Copart":{"Regular":850,"Large":850,"Oversize":1000},"BOISE - Idaho - Copart":{"Regular":450,"Large":450,"Oversize":600},"Buffalo - New York - Copart":{"Regular":500,"Large":500,"Oversize":650},"CANDIA - New Hampshire - Copart":{"Regular":425,"Large":425,"Oversize":575},"CARTERSVILLE - Georgia - Copart":{"Regular":300,"Large":300,"Oversize":450},"CASPER WEST - Wyoming - Copart":{"Regular":1350,"Large":1350,"Oversize":1500},"CHAMBERSBURG - Pennsylvania - Copart":{"Regular":350,"Large":350,"Oversize":500},"CHARLESTON - West Virginia - Copart":{"Regular":625,"Large":625,"Oversize":775},"CHICAGO NORTH - Illinois - Copart":{"Regular":180,"Large":180,"Oversize":330},"CHICAGO SOUTH - Illinois - Copart":{"Regular":180,"Large":180,"Oversize":330},"CHICAGO SOUTH-Woodmar/Heights sublot - Illinois - Copart":{"Regular":180,"Large":180,"Oversize":330},"CHINA GROVE - North Carolina - Copart":{"Regular":300,"Large":300,"Oversize":450},"CICERO - Indiana - Copart":{"Regular":300,"Large":300,"Oversize":450},"CLEVELAND EAST - Ohio - Copart":{"Regular":550,"Large":550,"Oversize":700},"CLEVELAND WEST - Ohio - Copart":{"Regular":550,"Large":550,"Oversize":700},"COLORADO SPRINGS - Colorado - Copart":{"Regular":650,"Large":650,"Oversize":800},"COLUMBUS - Ohio - Copart":{"Regular":550,"Large":550,"Oversize":700},"COLUMBIA - South Carolina - Copart":{"Regular":350,"Large":350,"Oversize":500},"CONCORD - North Carolina - Copart":{"Regular":300,"Large":300,"Oversize":450},"CORPUS CHRISTI - Texas - Copart":{"Regular":350,"Large":350,"Oversize":500},"CRASHEDTOYS ATLANTA - Georgia - Copart":{"Regular":275,"Large":275,"Oversize":425},"DALLAS - Texas - Copart":{"Regular":275,"Large":275,"Oversize":425},"DALLAS SOUTH - Texas - Copart":{"Regular":275,"Large":275,"Oversize":425},"DANVILLE - Virginia - Copart":{"Regular":300,"Large":300,"Oversize":450},"DAVENPORT - 169 Davenport sublot - Iowa - Copart":{"Regular":325,"Large":325,"Oversize":475},"DAVENPORT - Iowa - Copart":{"Regular":325,"Large":325,"Oversize":475},"DAYTON - Ohio - Copart":{"Regular":550,"Large":550,"Oversize":700},"DENVER - Colorado - Copart":{"Regular":650,"Large":650,"Oversize":800},"DENVER CENTRAL - Colorado - Copart":{"Regular":650,"Large":650,"Oversize":800},"DENVER SOUTH - Colorado - Copart":{"Regular":650,"Large":650,"Oversize":800},"DES MOINES - Iowa - Copart":{"Regular":400,"Large":400,"Oversize":550},"DETROIT - Michigan - Copart":{"Regular":450,"Large":450,"Oversize":600},"DOTHAN - Alabama - Copart":{"Regular":375,"Large":375,"Oversize":525},"EARLINGTON - Kentucky - Copart":{"Regular":550,"Large":550,"Oversize":700},"EDMONTON - Alberta - Copart":{"Regular":1450,"Large":1450,"Oversize":1600},"EL PASO - Texas - Copart":{"Regular":425,"Large":425,"Oversize":575},"EUGENE - Oregon - Copart":{"Regular":375,"Large":375,"Oversize":525},"FAYETTEVILLE - Arkansas - Copart":{"Regular":475,"Large":475,"Oversize":625},"FLINT - Michigan - Copart":{"Regular":450,"Large":450,"Oversize":600},"FORT WAYNE - Indiana - Copart":{"Regular":300,"Large":300,"Oversize":450},"FREETOWN - Massachusetts - Copart":{"Regular":375,"Large":375,"Oversize":525},"FRESNO - California - Copart":{"Regular":375,"Large":375,"Oversize":525},"FT. PIERCE - Florida - Copart":{"Regular":225,"Large":225,"Oversize":375},"FT. WORTH - Texas - Copart":{"Regular":275,"Large":275,"Oversize":425},"GASTONIA - North Carolina - Copart":{"Regular":325,"Large":325,"Oversize":475},"GLASSBORO EAST - New Jersey - Copart":{"Regular":200,"Large":200,"Oversize":350},"GLASSBORO WEST - New Jersey - Copart":{"Regular":200,"Large":200,"Oversize":350},"GRAHAM - Washington - Copart":{"Regular":150,"Large":150,"Oversize":300},"GRENADA - Mississippi - Copart":{"Regular":475,"Large":475,"Oversize":625},"HAMPTON - Virginia - Copart":{"Regular":200,"Large":200,"Oversize":350},"HARRISBURG - Pennsylvania - Copart":{"Regular":275,"Large":275,"Oversize":425},"HARTFORD - Connecticut - Copart":{"Regular":250,"Large":250,"Oversize":400},"HARTFORD SPRINGFIELD - Connecticut - Copart":{"Regular":250,"Large":250,"Oversize":400},"HAYWARD - California - Copart":{"Regular":400,"Large":400,"Oversize":550},"HELENA - Montana - Copart":{"Regular":750,"Large":750,"Oversize":900},"HOUSTON - Texas - Copart":{"Regular":180,"Large":180,"Oversize":330},"HOUSTON EAST - Texas - Copart":{"Regular":180,"Large":180,"Oversize":330},"INDIANAPOLIS - Indiana - Copart":{"Regular":300,"Large":300,"Oversize":450},"IONIA - Michigan - Copart":{"Regular":400,"Large":400,"Oversize":550},"JACKSONVILLE EAST - Florida - Copart":{"Regular":225,"Large":225,"Oversize":375},"JACKSONVILLE NORTH - Florida - Copart":{"Regular":225,"Large":225,"Oversize":375},"JACKSONVILLE WEST - Florida - Copart":{"Regular":225,"Large":225,"Oversize":375},"KANSAS CITY - Kansas - Copart":{"Regular":625,"Large":625,"Oversize":775},"KINCHELOE - Michigan - Copart":{"Regular":750,"Large":750,"Oversize":900},"KINDAQUICK TOWING LLC - Hawaii - Copart":{"Regular":2750,"Large":2750,"Oversize":2900},"KNOXVILLE - Tennessee - Copart":{"Regular":400,"Large":400,"Oversize":550},"LANSING - Michigan - Copart":{"Regular":400,"Large":400,"Oversize":550},"LAS VEGAS - Nevada - Copart":{"Regular":325,"Large":325,"Oversize":475},"LAS VEGAS WEST - Nevada - Copart":{"Regular":375,"Large":375,"Oversize":525},"LEXINGTON EAST - Kentucky - Copart":{"Regular":550,"Large":550,"Oversize":700},"LEXINGTON WEST - Kentucky - Copart":{"Regular":550,"Large":550,"Oversize":700},"LINCOLN - Nebraska - Copart":{"Regular":450,"Large":450,"Oversize":600},"LITTLE ROCK - Arkansas - Copart":{"Regular":450,"Large":450,"Oversize":600},"LONG BEACH - California - Copart":{"Regular":150,"Large":150,"Oversize":300},"LONG ISLAND - New York - Copart":{"Regular":250,"Large":250,"Oversize":400},"LONGVIEW - Texas - Copart":{"Regular":275,"Large":275,"Oversize":425},"LOS ANGELES - California - Copart":{"Regular":160,"Large":160,"Oversize":310},"LOUISVILLE - Kentucky - Copart":{"Regular":550,"Large":550,"Oversize":650},"LUFKIN - Texas - Copart":{"Regular":275,"Large":275,"Oversize":425},"LUMBERTON - North Carolina - Copart":{"Regular":300,"Large":300,"Oversize":450},"LYMAN - Maine - Copart":{"Regular":500,"Large":500,"Oversize":650},"MACON - Georgia - Copart":{"Regular":250,"Large":250,"Oversize":400},"MADISON - Wisconsin - Copart":{"Regular":300,"Large":300,"Oversize":450},"MADISON SOUTH - Wisconsin - Copart":{"Regular":300,"Large":300,"Oversize":450},"MARTINEZ - California - Copart":{"Regular":400,"Large":400,"Oversize":550},"MCALLEN - Texas - Copart":{"Regular":350,"Large":350,"Oversize":500},"MEBANE - North Carolina - Copart":{"Regular":300,"Large":300,"Oversize":450},"MEMPHIS - Tennessee - Copart":{"Regular":500,"Large":500,"Oversize":650},"MENTONE - California - Copart":{"Regular":300,"Large":300,"Oversize":450},"MIAMI CENTRAL - Florida - Copart":{"Regular":125,"Large":125,"Oversize":275},"MIAMI NORTH - Florida - Copart":{"Regular":125,"Large":125,"Oversize":275},"MIAMI SOUTH - Florida - Copart":{"Regular":175,"Large":175,"Oversize":325},"MILWAUKEE - Wisconsin - Copart":{"Regular":225,"Large":225,"Oversize":375},"MILWAUKEE NORTH - Wisconsin - Copart":{"Regular":225,"Large":225,"Oversize":375},"MILWAUKEE SOUTH - Wisconsin - Copart":{"Regular":225,"Large":225,"Oversize":375},"MINNEAPOLIS - Minnesota - Copart":{"Regular":450,"Large":450,"Oversize":600},"MINNEAPOLIS NORTH - Minnesota - Copart":{"Regular":450,"Large":450,"Oversize":600},"MO - COLUMBIA - Missouri - Copart":{"Regular":625,"Large":625,"Oversize":775},"MOBILE - Alabama - Copart":{"Regular":400,"Large":400,"Oversize":550},"MOBILE SOUTH - Alabama - Copart":{"Regular":400,"Large":400,"Oversize":550},"MONTGOMERY - Alabama - Copart":{"Regular":400,"Large":400,"Oversize":550},"NAPA - California - Copart":{"Regular":475,"Large":475,"Oversize":625},"N.Boston-ROWLEY Sublot - Massachusetts - Copart":{"Regular":450,"Large":450,"Oversize":600},"NASHVILLE - Tennessee - Copart":{"Regular":400,"Large":400,"Oversize":550},"NEW ORLEANS - Louisiana - Copart":{"Regular":400,"Large":400,"Oversize":550},"NEWBURGH - New York - Copart":{"Regular":225,"Large":225,"Oversize":375},"NORTH AUSTIN - Texas - Copart":{"Regular":325,"Large":325,"Oversize":475},"NORTH BOSTON - Massachusetts - Copart":{"Regular":375,"Large":375,"Oversize":525},"NORTH CHARLESTON - South Carolina - Copart":{"Regular":275,"Large":275,"Oversize":425},"NORTH SEATTLE - Washington - Copart":{"Regular":250,"Large":250,"Oversize":400},"OCALA - Florida - Copart":{"Regular":325,"Large":325,"Oversize":475},"OGDEN - Utah - Copart":{"Regular":550,"Large":550,"Oversize":700},"OKLAHOMA CITY - Oklahoma - Copart":{"Regular":400,"Large":400,"Oversize":550},"ORLANDO - Florida - Copart":{"Regular":250,"Large":250,"Oversize":400},"ORLANDO NORTH - Florida - Copart":{"Regular":275,"Large":275,"Oversize":425},"ORLANDO SOUTH - Florida - Copart":{"Regular":250,"Large":250,"Oversize":400},"PASCO - Washington - Copart":{"Regular":350,"Large":350,"Oversize":500},"PEORIA - Illinois - Copart":{"Regular":300,"Large":300,"Oversize":450},"PHILADELPHIA - Pennsylvania - Copart":{"Regular":225,"Large":225,"Oversize":375},"PHILADELPHIA EAST - Pennsylvania - Copart":{"Regular":225,"Large":225,"Oversize":375},"PHOENIX - Arizona - Copart":{"Regular":350,"Large":350,"Oversize":500},"PITTSBURGH EAST - Pennsylvania - Copart":{"Regular":450,"Large":450,"Oversize":600},"PITTSBURGH NORTH - Pennsylvania - Copart":{"Regular":450,"Large":450,"Oversize":600},"PITTSBURGH SOUTH - Pennsylvania - Copart":{"Regular":450,"Large":450,"Oversize":600},"PITTSBURGH WEST - Pennsylvania - Copart":{"Regular":450,"Large":450,"Oversize":600},"PORTLAND NORTH - Oregon - Copart":{"Regular":250,"Large":250,"Oversize":400},"PORTLAND SOUTH - Oregon - Copart":{"Regular":400,"Large":400,"Oversize":550},"PUNTA GORDA - Florida - Copart":{"Regular":275,"Large":275,"Oversize":425},"PUNTA GORDA SOUTH - Florida - Copart":{"Regular":275,"Large":275,"Oversize":425},"Phoenix North - Arizona - Copart":{"Regular":475,"Large":475,"Oversize":625},"RALEIGH - North Carolina - Copart":{"Regular":300,"Large":300,"Oversize":450},"RANCHO CUCAMONGA - California - Copart":{"Regular":300,"Large":300,"Oversize":450},"REDDING - California - Copart":{"Regular":800,"Large":800,"Oversize":950},"RENO - Nevada - Copart":{"Regular":550,"Large":550,"Oversize":700},"RICHMOND - Virginia - Copart":{"Regular":250,"Large":250,"Oversize":400},"RICHMOND EAST - Virginia - Copart":{"Regular":250,"Large":250,"Oversize":400},"ROCHESTER - New York - Copart":{"Regular":450,"Large":450,"Oversize":600},"RUTLAND - Vermont - Copart":{"Regular":500,"Large":500,"Oversize":650},"SACRAMENTO - California - Copart":{"Regular":400,"Large":400,"Oversize":550},"SALT LAKE CITY - Utah - Copart":{"Regular":650,"Large":650,"Oversize":800},"SALT LAKE CITY NORTH - Utah - Copart":{"Regular":550,"Large":550,"Oversize":700},"SAN ANTONIO - Texas - Copart":{"Regular":300,"Large":300,"Oversize":450},"SAN BERNARDINO - California - Copart":{"Regular":200,"Large":200,"Oversize":350},"SAN DIEGO - California - Copart":{"Regular":300,"Large":300,"Oversize":450},"SAN JOSE - California - Copart":{"Regular":400,"Large":400,"Oversize":550},"SAVANNAH - Georgia - Copart":{"Regular":125,"Large":125,"Oversize":275},"SAVANNAH / VERTIA SUBLOT-Georgia Copart - Georgia - Copart":{"Regular":175,"Large":175,"Oversize":325},"SCRANTON - Pennsylvania - Copart":{"Regular":275,"Large":275,"Oversize":425},"SEAFORD - Delaware - Copart":{"Regular":325,"Large":325,"Oversize":475},"SHREVEPORT - Louisiana - Copart":{"Regular":315,"Large":315,"Oversize":465},"SIKESTON - Missouri - Copart":{"Regular":475,"Large":475,"Oversize":625},"SO SACRAMENTO - California - Copart":{"Regular":400,"Large":400,"Oversize":550},"SOMERVILLE - New Jersey - Copart":{"Regular":150,"Large":150,"Oversize":300},"SOUTH BOSTON - Massachusetts - Copart":{"Regular":375,"Large":375,"Oversize":525},"Southern Illinois - Illinois - Copart":{"Regular":575,"Large":575,"Oversize":725},"SPARTANBURG - South Carolina - Copart":{"Regular":325,"Large":325,"Oversize":475},"SPOKANE - Washington - Copart":{"Regular":350,"Large":350,"Oversize":500},"SPRINGFIELD - Missouri - Copart":{"Regular":625,"Large":625,"Oversize":775},"ST. CLOUD - Minnesota - Copart":{"Regular":500,"Large":500,"Oversize":650},"ST. LOUIS - Missouri - Copart":{"Regular":575,"Large":575,"Oversize":725},"SUN VALLEY - California - Copart":{"Regular":200,"Large":200,"Oversize":350},"SYRACUSE - New York - Copart":{"Regular":350,"Large":350,"Oversize":500},"TALLAHASSEE - Florida - Copart":{"Regular":325,"Large":325,"Oversize":475},"TAMPA SOUTH - Florida - Copart":{"Regular":300,"Large":300,"Oversize":450},"TAMPA SOUTH - Mulberry Sublot - Florida - Copart":{"Regular":275,"Large":275,"Oversize":425},"TANNER - Alabama - Copart":{"Regular":425,"Large":425,"Oversize":575},"TIFTON - Georgia - Copart":{"Regular":275,"Large":275,"Oversize":425},"TRENTON - New Jersey - Copart":{"Regular":150,"Large":150,"Oversize":300},"TUCSON - Arizona - Copart":{"Regular":400,"Large":400,"Oversize":550},"TULSA - Oklahoma - Copart":{"Regular":475,"Large":475,"Oversize":625},"VALLEJO - California - Copart":{"Regular":400,"Large":400,"Oversize":550},"VAN NUYS - California - Copart":{"Regular":200,"Large":200,"Oversize":350},"WACO - Texas - Copart":{"Regular":325,"Large":325,"Oversize":475},"WALTON - Kentucky - Copart":{"Regular":550,"Large":550,"Oversize":700},"WASHINGTON DC - Maryland - Copart":{"Regular":300,"Large":300,"Oversize":450},"WEBSTER - New Hampshire - Copart":{"Regular":400,"Large":400,"Oversize":550},"WEST PALM BEACH - Florida - Copart":{"Regular":175,"Large":175,"Oversize":325},"WEST WARREN - Massachusetts - Copart":{"Regular":375,"Large":375,"Oversize":525},"WHEELING - Illinois - Copart":{"Regular":180,"Large":180,"Oversize":330},"WAYLAND - Michigan - Copart":{"Regular":400,"Large":400,"Oversize":550},"WICHITA - Kansas - Copart":{"Regular":550,"Large":550,"Oversize":700},"Windham - Maine - Copart":{"Regular":500,"Large":500,"Oversize":650},"YORK HAVEN - Pennsylvania - Copart":{"Regular":275,"Large":275,"Oversize":425},"CLEWISTON - Florida - Copart":{"Regular":450,"Large":450,"Oversize":600},"CRASHEDTOYS DALLAS - Texas - Copart":{"Regular":275,"Large":275,"Oversize":425},"CRASHEDTOYS SACRAMENTO - California - Copart":{"Regular":450,"Large":450,"Oversize":600},"CUSSETA - Alabama - Copart":{"Regular":400,"Large":400,"Oversize":550},"DYER - Indiana - Copart":{"Regular":180,"Large":180,"Oversize":330},"EXETER - Rhode Island - Copart":{"Regular":350,"Large":350,"Oversize":500},"FAIRBURN - Georgia - Copart":{"Regular":275,"Large":275,"Oversize":425},"FREDERICKSBURG - Virginia - Copart":{"Regular":300,"Large":300,"Oversize":450},"JACKSON - Mississippi - Copart":{"Regular":475,"Large":475,"Oversize":625},"KENS TOWING HILO - Hawaii - Copart":{"Regular":2100,"Large":2100,"Oversize":2200},"LAGRANAGE - North Carolina - Copart":{"Regular":325,"Large":325,"Oversize":475},"MOCKSVILLE - North Carolina - Copart":{"Regular":300,"Large":300,"Oversize":450},"TAMPA NORTH - Florida - Copart":{"Regular":325,"Large":325,"Oversize":475},"TOW GUYS KAMUELA - Hawaii - Copart":{"Regular":2300,"Large":2300,"Oversize":2450},"VINTON - Louisiana - Copart":{"Regular":350,"Large":350,"Oversize":500}},"iaai":{"ABILENE - Texas - IAAI":{"Regular":350,"Large":350,"Oversize":500},"ACE - Carson - California - IAAI":{"Regular":160,"Large":160,"Oversize":310},"ACE - PERRIS 2 - California - IAAI":{"Regular":275,"Large":275,"Oversize":425},"ACE - Perris - California - IAAI":{"Regular":250,"Large":250,"Oversize":400},"AKRON-CANTON - Ohio - IAAI":{"Regular":550,"Large":550,"Oversize":700},"ALBANY - New York - IAAI":{"Regular":275,"Large":275,"Oversize":425},"ALBUQUERQUE - New Mexico - IAAI":{"Regular":600,"Large":600,"Oversize":750},"ALTOONA - Pennsylvania - IAAI":{"Regular":450,"Large":450,"Oversize":600},"AMARILLO - Texas - IAAI":{"Regular":525,"Large":525,"Oversize":675},"ANAHEIM - California - IAAI":{"Regular":200,"Large":200,"Oversize":350},"APPLETON - Wisconsin - IAAI":{"Regular":325,"Large":325,"Oversize":475},"ASHEVILLE - North Carolina - IAAI":{"Regular":425,"Large":425,"Oversize":575},"ASHLAND - Kentucky - IAAI":{"Regular":625,"Large":625,"Oversize":775},"ATLANTA - Georgia - IAAI":{"Regular":300,"Large":300,"Oversize":450},"ATLANTA EAST - Georgia - IAAI":{"Regular":325,"Large":325,"Oversize":475},"ATLANTA NORTH - Georgia - IAAI":{"Regular":300,"Large":300,"Oversize":450},"ATLANTA SOUTH - Georgia - IAAI":{"Regular":300,"Large":300,"Oversize":450},"AUSTIN - Texas - IAAI":{"Regular":250,"Large":250,"Oversize":400},"AUSTIN NORTH - Texas - IAAI":{"Regular":275,"Large":275,"Oversize":425},"AVENEL NEW JERSEY - New Jersey - IAAI":{"Regular":150,"Large":150,"Oversize":275},"BALTIMORE - Maryland - IAAI":{"Regular":350,"Large":350,"Oversize":500},"BATON ROUGE - Louisiana - IAAI":{"Regular":350,"Large":350,"Oversize":500},"BILLINGS - Montana - IAAI":{"Regular":850,"Large":850,"Oversize":1100},"BIRMINGHAM - Alabama - IAAI":{"Regular":375,"Large":375,"Oversize":525},"BOISE - Idaho - IAAI":{"Regular":450,"Large":450,"Oversize":600},"BOSTON - SHIRLEY - Massachusetts - IAAI":{"Regular":375,"Large":375,"Oversize":525},"BOWLING GREEN - Kentucky - IAAI":{"Regular":550,"Large":550,"Oversize":700},"BRIDGEPORT - Pennsylvania - IAAI":{"Regular":225,"Large":225,"Oversize":375},"BUCKHANNON - West Virginia - IAAI":{"Regular":625,"Large":625,"Oversize":775},"BUFFALO - New York - IAAI":{"Regular":500,"Large":500,"Oversize":650},"BURLINGTON - Vermont - IAAI":{"Regular":500,"Large":500,"Oversize":650},"BZ Trucking - Hawaii - IAAI":{"Regular":2300,"Large":2300,"Oversize":2450},"CASPER - Wyoming - IAAI":{"Regular":1200,"Large":1200,"Oversize":1350},"CENTRAL NEW JERSEY - New Jersey - IAAI":{"Regular":150,"Large":150,"Oversize":300},"CHARLESTON - South Carolina - IAAI":{"Regular":275,"Large":275,"Oversize":425},"CHARLOTTE - North Carolina - IAAI":{"Regular":325,"Large":325,"Oversize":475},"CHATTANOOGA - Tennessee - IAAI":{"Regular":475,"Large":475,"Oversize":625},"CHICAGO-NORTH - Illinois - IAAI":{"Regular":180,"Large":180,"Oversize":350},"CHICAGO-SOUTH - Illinois - IAAI":{"Regular":180,"Large":180,"Oversize":350},"CHICAGO-WEST - Illinois - IAAI":{"Regular":180,"Large":180,"Oversize":350},"CINCINNATI - Ohio - IAAI":{"Regular":550,"Large":550,"Oversize":700},"CINCINNATI SOUTH - Ohio - IAAI":{"Regular":550,"Large":550,"Oversize":700},"CLEARWATER - Florida - IAAI":{"Regular":275,"Large":275,"Oversize":425},"CLEVELAND - Ohio - IAAI":{"Regular":550,"Large":550,"Oversize":700},"COLTON - California - IAAI":{"Regular":200,"Large":200,"Oversize":350},"COLUMBIA - South Carolina - IAAI":{"Regular":350,"Large":350,"Oversize":500},"COLUMBUS - Ohio - IAAI":{"Regular":550,"Large":550,"Oversize":700},"CONCORD - North Carolina - IAAI":{"Regular":300,"Large":300,"Oversize":450},"CORPUS CHRISTI - Texas - IAAI":{"Regular":350,"Large":350,"Oversize":500},"CULPEPER - Virginia - IAAI":{"Regular":300,"Large":300,"Oversize":450},"Colorado Springs - Colorado - IAAI":{"Regular":650,"Large":650,"Oversize":800},"DALLAS - Texas - IAAI":{"Regular":275,"Large":275,"Oversize":425},"DAVENPORT - Iowa - IAAI":{"Regular":325,"Large":325,"Oversize":475},"DAYTON - Ohio - IAAI":{"Regular":550,"Large":550,"Oversize":700},"DENVER - Colorado - IAAI":{"Regular":650,"Large":650,"Oversize":800},"DENVER EAST - Colorado - IAAI":{"Regular":650,"Large":650,"Oversize":800},"DES MOINES - Iowa - IAAI":{"Regular":400,"Large":400,"Oversize":550},"DETROIT - Michigan - IAAI":{"Regular":450,"Large":450,"Oversize":600},"DOTHAN - Alabama - IAAI":{"Regular":375,"Large":375,"Oversize":525},"DUNDALK - Maryland - IAAI":{"Regular":300,"Large":300,"Oversize":450},"Dallas/Ft Worth - Texas - IAAI":{"Regular":275,"Large":275,"Oversize":425},"EAST BAY - California - IAAI":{"Regular":400,"Large":400,"Oversize":550},"EL PASO - Texas - IAAI":{"Regular":425,"Large":425,"Oversize":575},"ERIE - Pennsylvania - IAAI":{"Regular":500,"Large":500,"Oversize":650},"EUGENE - Oregon - IAAI":{"Regular":375,"Large":375,"Oversize":525},"Elkton - Maryland - IAAI":{"Regular":350,"Large":350,"Oversize":500},"Englishtown - New Jersey - IAAI":{"Regular":150,"Large":150,"Oversize":300},"FARGO - North Dakota - IAAI":{"Regular":650,"Large":650,"Oversize":800},"FAYETTEVILLE - Arkansas - IAAI":{"Regular":475,"Large":475,"Oversize":625},"FLINT - Michigan - IAAI":{"Regular":450,"Large":450,"Oversize":600},"FONTANA - California - IAAI":{"Regular":200,"Large":200,"Oversize":350},"FORT MYERS - Florida - IAAI":{"Regular":250,"Large":250,"Oversize":400},"FORT PIERCE - Florida - IAAI":{"Regular":225,"Large":225,"Oversize":375},"FREMONT - California - IAAI":{"Regular":400,"Large":400,"Oversize":550},"FRESNO - California - IAAI":{"Regular":375,"Large":375,"Oversize":525},"Fort Wayne - Indiana - IAAI":{"Regular":300,"Large":300,"Oversize":450},"Fort Worth North - Texas - IAAI":{"Regular":275,"Large":275,"Oversize":425},"Fredericksburg-South - Virginia - IAAI":{"Regular":300,"Large":300,"Oversize":450},"GRAND RAPIDS - Michigan - IAAI":{"Regular":400,"Large":400,"Oversize":550},"GREENSBORO - North Carolina - IAAI":{"Regular":300,"Large":300,"Oversize":450},"GREENVILLE - South Carolina - IAAI":{"Regular":325,"Large":325,"Oversize":475},"GRENADA - Mississippi - IAAI":{"Regular":475,"Large":475,"Oversize":625},"GULF COAST - Mississippi - IAAI":{"Regular":475,"Large":475,"Oversize":625},"HARTFORD - Connecticut - IAAI":{"Regular":250,"Large":250,"Oversize":400},"HARTFORD-SOUTH - Connecticut - IAAI":{"Regular":225,"Large":225,"Oversize":375},"HIGH DESERT - California - IAAI":{"Regular":300,"Large":300,"Oversize":450},"HIGH POINT - Norgolk - IAAI":{"Regular":350,"Large":350,"Oversize":500},"HOUSTON - Texas - IAAI":{"Regular":180,"Large":180,"Oversize":350},"HOUSTON SOUTH - Texas - IAAI":{"Regular":180,"Large":180,"Oversize":350},"HOUSTON-NORTH - Texas - IAAI":{"Regular":180,"Large":180,"Oversize":350},"HUNTSVILLE - Alabama - IAAI":{"Regular":450,"Large":450,"Oversize":600},"INDIANAPOLIS - Indiana - IAAI":{"Regular":300,"Large":300,"Oversize":450},"JACKSONVILLE - Florida - IAAI":{"Regular":225,"Large":225,"Oversize":375},"KANSAS CITY - Kansas - IAAI":{"Regular":625,"Large":625,"Oversize":775},"KNOXVILLE - Tennessee - IAAI":{"Regular":400,"Large":400,"Oversize":550},"Kansas City East - Missouri - IAAI":{"Regular":625,"Large":625,"Oversize":775},"LAFAYETTE - Louisiana - IAAI":{"Regular":375,"Large":375,"Oversize":525},"LAS VEGAS - (OLD) - Nevada - IAAI":{"Regular":325,"Large":325,"Oversize":475},"LAS VEGAS - Nevada - IAAI":{"Regular":375,"Large":375,"Oversize":525},"LAUREL - Maryland - IAAI":{"Regular":300,"Large":300,"Oversize":450},"LINCOLN - Illinois - IAAI":{"Regular":300,"Large":300,"Oversize":450},"LITTLE ROCK - Arkansas - IAAI":{"Regular":450,"Large":450,"Oversize":600},"LONG ISLAND - New York - IAAI":{"Regular":250,"Large":250,"Oversize":400},"LONGVIEW - Texas - IAAI":{"Regular":275,"Large":275,"Oversize":425},"LOS ANGELES - California - IAAI":{"Regular":160,"Large":160,"Oversize":325},"LOUISVILLE - Kentucky - IAAI":{"Regular":550,"Large":550,"Oversize":700},"LOUISVILLE NORTH - Kentucky - IAAI":{"Regular":550,"Large":550,"Oversize":700},"LUBBOCK - Texas - IAAI":{"Regular":450,"Large":450,"Oversize":600},"Lexington - South Carolina - IAAI":{"Regular":300,"Large":300,"Oversize":450},"Los Angeles South - California - IAAI":{"Regular":150,"Large":150,"Oversize":300},"MACON - Georgia - IAAI":{"Regular":325,"Large":325,"Oversize":475},"MANCHESTER - New Hampshire - IAAI":{"Regular":425,"Large":425,"Oversize":575},"MCALLEN - Texas - IAAI":{"Regular":350,"Large":350,"Oversize":500},"MEMPHIS - Tennessee - IAAI":{"Regular":475,"Large":475,"Oversize":625},"METRO DC - Maryland - IAAI":{"Regular":300,"Large":300,"Oversize":450},"MIAMI - Florida - IAAI":{"Regular":125,"Large":125,"Oversize":275},"MIAMI-NORTH - Florida - IAAI":{"Regular":150,"Large":150,"Oversize":300},"MILWAUKEE - Wisconsin - IAAI":{"Regular":225,"Large":225,"Oversize":375},"MINNEAPOLIS/ST. PAUL - Minnesota - IAAI":{"Regular":450,"Large":450,"Oversize":600},"Minneapolis South - Minnesota - IAAI":{"Regular":450,"Large":450,"Oversize":600},"MISSOULA - Montana - IAAI":{"Regular":600,"Large":600,"Oversize":750},"NASHVILLE - Tennessee - IAAI":{"Regular":400,"Large":400,"Oversize":550},"NEW CASTLE - Delaware - IAAI":{"Regular":250,"Large":250,"Oversize":400},"New Orleans and Louisiana Flood - Louisiana - IAAI":{"Regular":425,"Large":425,"Oversize":575},"NEW ORLEANS - Louisiana - IAAI":{"Regular":400,"Large":400,"Oversize":550},"NEW ORLEANS EAST - Louisiana - IAAI":{"Regular":400,"Large":400,"Oversize":550},"NEWBURGH - New York - IAAI":{"Regular":225,"Large":225,"Oversize":375},"NORTH HOLLYWOOD - California - IAAI":{"Regular":200,"Large":200,"Oversize":350},"NORTHERN NEW JERSEY - New Jersey - IAAI":{"Regular":125,"Large":125,"Oversize":275},"NORTHERN VIRGINIA - Virginia - IAAI":{"Regular":300,"Large":300,"Oversize":450},"OKLAHOMA CITY - Oklahoma - IAAI":{"Regular":400,"Large":400,"Oversize":550},"OMAHA - Nebraska - IAAI":{"Regular":450,"Large":450,"Oversize":600},"OMAHA SOUTH - Nebraska - IAAI":{"Regular":450,"Large":450,"Oversize":600},"ORLANDO - Florida - IAAI":{"Regular":250,"Large":250,"Oversize":400},"ORLANDO-NORTH - Florida - IAAI":{"Regular":275,"Large":275,"Oversize":425},"PADUCAH - Kentucky - IAAI":{"Regular":450,"Large":450,"Oversize":600},"PENSACOLA - Florida - IAAI":{"Regular":425,"Large":425,"Oversize":575},"PERMIAN BASIN - Texas - IAAI":{"Regular":450,"Large":450,"Oversize":600},"PHILADELPHIA - Pennsylvania - IAAI":{"Regular":225,"Large":225,"Oversize":375},"PHOENIX - Arizona - IAAI":{"Regular":350,"Large":350,"Oversize":500},"PITTSBURGH - Pennsylvania - IAAI":{"Regular":450,"Large":450,"Oversize":600},"PITTSBURGH-NORTH - Pennsylvania - IAAI":{"Regular":450,"Large":450,"Oversize":600},"PORT MURRAY - New Jersey - IAAI":{"Regular":175,"Large":175,"Oversize":325},"PORTAGE - Wisconsin - IAAI":{"Regular":300,"Large":300,"Oversize":450},"PORTLAND - GORHAM - Maine - IAAI":{"Regular":500,"Large":500,"Oversize":650},"PORTLAND - Oregon - IAAI":{"Regular":250,"Large":250,"Oversize":400},"PORTLAND SOUTH - Oregon - IAAI":{"Regular":300,"Large":300,"Oversize":450},"PROVIDENCE - Rhode Island - IAAI":{"Regular":350,"Large":350,"Oversize":500},"PULASKI - Virginia - IAAI":{"Regular":400,"Large":400,"Oversize":550},"Philadelphia East - Pennsylvania - IAAI":{"Regular":200,"Large":200,"Oversize":350},"Portland West - Oregon - IAAI":{"Regular":250,"Large":250,"Oversize":400},"Provo - Utah - IAAI":{"Regular":650,"Large":650,"Oversize":800},"RALEIGH - North Carolina - IAAI":{"Regular":300,"Large":300,"Oversize":450},"RENO - Nevada - IAAI":{"Regular":550,"Large":550,"Oversize":700},"RICHMOND - Virginia - IAAI":{"Regular":250,"Large":250,"Oversize":400},"ROANOKE - Virginia - IAAI":{"Regular":375,"Large":375,"Oversize":525},"ROCHESTER - New York - IAAI":{"Regular":450,"Large":450,"Oversize":600},"ROSEDALE - Maryland - IAAI":{"Regular":350,"Large":350,"Oversize":500},"SACRAMENTO - California - IAAI":{"Regular":400,"Large":400,"Oversize":550},"SALT LAKE CITY - Utah - IAAI":{"Regular":550,"Large":550,"Oversize":700},"SAN ANTONIO - Texas - IAAI":{"Regular":300,"Large":300,"Oversize":450},"SAN ANTONIO-SOUTH - Texas - IAAI":{"Regular":300,"Large":300,"Oversize":450},"SAN BERNARDINO - California - IAAI":{"Regular":250,"Large":250,"Oversize":400},"SAN DIEGO - California - IAAI":{"Regular":300,"Large":300,"Oversize":450},"SANTA CLARITA - California - IAAI":{"Regular":300,"Large":300,"Oversize":450},"SAVANNAH - Georgia - IAAI":{"Regular":125,"Large":125,"Oversize":275},"SCRANTON - Pennsylvania - IAAI":{"Regular":275,"Large":275,"Oversize":425},"SEATTLE - Washington - IAAI":{"Regular":175,"Large":175,"Oversize":325},"SHADY SPRING - West Virginia - IAAI":{"Regular":625,"Large":625,"Oversize":775},"SHREVEPORT - Louisiana - IAAI":{"Regular":315,"Large":315,"Oversize":465},"SIOUX FALLS - South Dakota - IAAI":{"Regular":650,"Large":650,"Oversize":800},"SOUTH BEND - Indiana - IAAI":{"Regular":250,"Large":250,"Oversize":400},"SOUTHERN NEW JERSEY - New Jersey - IAAI":{"Regular":200,"Large":200,"Oversize":350},"SPOKANE - Washington - IAAI":{"Regular":350,"Large":350,"Oversize":500},"SPRINGFIELD - Missouri - IAAI":{"Regular":625,"Large":625,"Oversize":775},"ST. LOUIS - Illinois - IAAI":{"Regular":575,"Large":575,"Oversize":725},"STOCKTON - California - IAAI":{"Regular":475,"Large":475,"Oversize":725},"SYRACUSE - New York - IAAI":{"Regular":350,"Large":350,"Oversize":500},"Sayreville - New Jersey - IAAI":{"Regular":150,"Large":150,"Oversize":300},"Suffolk - Virginia - IAAI":{"Regular":200,"Large":200,"Oversize":350},"TAMPA - Florida - IAAI":{"Regular":300,"Large":300,"Oversize":450},"TAUNTON - Massachusetts - IAAI":{"Regular":375,"Large":375,"Oversize":525},"TIDEWATER - Virginia - IAAI":{"Regular":200,"Large":200,"Oversize":350},"TIFTON - Georgia - IAAI":{"Regular":275,"Large":275,"Oversize":425},"TUCSON - Arizona - IAAI":{"Regular":400,"Large":400,"Oversize":550},"TULSA - Oklahoma - IAAI":{"Regular":475,"Large":475,"Oversize":625},"Tampa North - Florida - IAAI":{"Regular":300,"Large":300,"Oversize":450},"Templeton - Massachusetts - IAAI":{"Regular":375,"Large":375,"Oversize":525},"WEST PALM BEACH - Florida - IAAI":{"Regular":180,"Large":180,"Oversize":330},"WESTERN COLORADO - Colorado - IAAI":{"Regular":900,"Large":900,"Oversize":1050},"WICHITA - Kansas - IAAI":{"Regular":550,"Large":550,"Oversize":700},"WILMINGTON - North Carolina - IAAI":{"Regular":400,"Large":400,"Oversize":550},"YORK SPRINGS - Pennsylvania - IAAI":{"Regular":275,"Large":275,"Oversize":425},"D&D TOWING INC MAUI - Hawaii - IAAI":{"Regular":2400,"Large":2400,"Oversize":2700},"DC TOWING HILO - Hawaii - IAAI":{"Regular":2100,"Large":2100,"Oversize":2400},"Indianapolis South - Indiana - IAAI":{"Regular":600,"Large":600,"Oversize":750},"JACKSON - Mississippi - IAAI":{"Regular":475,"Large":475,"Oversize":625},"LEE'S TOWING KAUAI - Hawaii - IAAI":{"Regular":2950,"Large":2950,"Oversize":3150},"MOBILE - Alabama - IAAI":{"Regular":400,"Large":400,"Oversize":550},"WEST HAWAII TOWING & REPAIR INC KONA - Hawaii - IAAI":{"Regular":2300,"Large":2300,"Oversize":2450}},"seaPort":{"Poti":{"Sedan":300,"Crossover":400,"SUV":450},"Klaipeda":{"Sedan":250,"Crossover":350,"SUV":400}},"seaState":{"AK":{"Poti":{"Sedan":0,"Crossover":0,"SUV":0},"Klaipeda":{"Sedan":0,"Crossover":0,"SUV":0}},"AL":{"Klaipeda":{"Sedan":700,"Crossover":750,"SUV":1000},"Poti":{"Sedan":900,"Crossover":1050,"SUV":1350}},"AR":{"Klaipeda":{"Sedan":825,"Crossover":875,"SUV":1200},"Poti":{"Sedan":1100,"Crossover":1200,"SUV":1550}},"AZ":{"Klaipeda":{"Sedan":1300,"Crossover":1350,"SUV":1700},"Poti":{"Sedan":1650,"Crossover":1750,"SUV":2050}},"CA":{"Klaipeda":{"Sedan":1300,"Crossover":1350,"SUV":1700},"Poti":{"Sedan":1650,"Crossover":1750,"SUV":2050}},"CO":{"Klaipeda":{"Sedan":900,"Crossover":950,"SUV":1250},"Poti":{"Sedan":1050,"Crossover":1200,"SUV":1550}},"CT":{"Klaipeda":{"Sedan":700,"Crossover":750,"SUV":1000},"Poti":{"Sedan":900,"Crossover":1050,"SUV":1350}},"DE":{"Klaipeda":{"Sedan":700,"Crossover":750,"SUV":1000},"Poti":{"Sedan":900,"Crossover":1050,"SUV":1350}},"FL":{"Klaipeda":{"Sedan":775,"Crossover":825,"SUV":1075},"Poti":{"Sedan":950,"Crossover":1150,"SUV":1350}},"GA":{"Klaipeda":{"Sedan":700,"Crossover":750,"SUV":1000},"Poti":{"Sedan":900,"Crossover":1050,"SUV":1350}},"HI":{"Klaipeda":{"Sedan":1300,"Crossover":1350,"SUV":1700},"Poti":{"Sedan":1650,"Crossover":1750,"SUV":2050}},"IA":{"Klaipeda":{"Sedan":900,"Crossover":950,"SUV":1250},"Poti":{"Sedan":1050,"Crossover":1200,"SUV":1550}},"ID":{"Klaipeda":{"Sedan":1700,"Crossover":1800,"SUV":2400},"Poti":{"Sedan":1500,"Crossover":1600,"SUV":2100}},"IL":{"Klaipeda":{"Sedan":900,"Crossover":950,"SUV":1250},"Poti":{"Sedan":1050,"Crossover":1200,"SUV":1550}},"IN":{"Klaipeda":{"Sedan":900,"Crossover":950,"SUV":1250},"Poti":{"Sedan":1050,"Crossover":1200,"SUV":1550}},"KS":{"Klaipeda":{"Sedan":700,"Crossover":750,"SUV":1000},"Poti":{"Sedan":900,"Crossover":1050,"SUV":1350}},"KY":{"Klaipeda":{"Sedan":700,"Crossover":750,"SUV":1000},"Poti":{"Sedan":900,"Crossover":1050,"SUV":1350}},"LA":{"Klaipeda":{"Sedan":825,"Crossover":875,"SUV":1200},"Poti":{"Sedan":1100,"Crossover":1200,"SUV":1550}},"MA":{"Klaipeda":{"Sedan":700,"Crossover":750,"SUV":1000},"Poti":{"Sedan":900,"Crossover":1050,"SUV":1350}},"MD":{"Klaipeda":{"Sedan":700,"Crossover":750,"SUV":1000},"Poti":{"Sedan":900,"Crossover":1050,"SUV":1350}},"ME":{"Klaipeda":{"Sedan":700,"Crossover":750,"SUV":1000},"Poti":{"Sedan":900,"Crossover":1050,"SUV":1350}},"MI":{"Klaipeda":{"Sedan":900,"Crossover":950,"SUV":1250},"Poti":{"Sedan":1050,"Crossover":1200,"SUV":1550}},"MN":{"Klaipeda":{"Sedan":900,"Crossover":950,"SUV":1250},"Poti":{"Sedan":1050,"Crossover":1200,"SUV":1550}},"MO":{"Klaipeda":{"Sedan":700,"Crossover":750,"SUV":1000},"Poti":{"Sedan":900,"Crossover":1050,"SUV":1350}},"MS":{"Klaipeda":{"Sedan":825,"Crossover":875,"SUV":1200},"Poti":{"Sedan":1100,"Crossover":1200,"SUV":1550}},"MT":{"Klaipeda":{"Sedan":1700,"Crossover":1800,"SUV":2400},"Poti":{"Sedan":1500,"Crossover":1600,"SUV":2100}},"NC":{"Klaipeda":{"Sedan":700,"Crossover":750,"SUV":1000},"Poti":{"Sedan":900,"Crossover":1050,"SUV":1350}},"ND":{"Klaipeda":{"Sedan":900,"Crossover":950,"SUV":1250},"Poti":{"Sedan":1050,"Crossover":1200,"SUV":1550}},"NE":{"Klaipeda":{"Sedan":900,"Crossover":950,"SUV":1250},"Poti":{"Sedan":1050,"Crossover":1200,"SUV":1550}},"NH":{"Klaipeda":{"Sedan":700,"Crossover":750,"SUV":1000},"Poti":{"Sedan":900,"Crossover":1050,"SUV":1350}},"NJ":{"Klaipeda":{"Sedan":700,"Crossover":750,"SUV":1000},"Poti":{"Sedan":900,"Crossover":1050,"SUV":1350}},"NM":{"Klaipeda":{"Sedan":825,"Crossover":875,"SUV":1200},"Poti":{"Sedan":1100,"Crossover":1200,"SUV":1550}},"NV":{"Klaipeda":{"Sedan":1300,"Crossover":1350,"SUV":1700},"Poti":{"Sedan":1650,"Crossover":1750,"SUV":2050}},"NY":{"Klaipeda":{"Sedan":700,"Crossover":750,"SUV":1000},"Poti":{"Sedan":900,"Crossover":1050,"SUV":1350}},"OH":{"Klaipeda":{"Sedan":700,"Crossover":750,"SUV":1000},"Poti":{"Sedan":900,"Crossover":1050,"SUV":1350}},"OK":{"Klaipeda":{"Sedan":825,"Crossover":875,"SUV":1200},"Poti":{"Sedan":1100,"Crossover":1200,"SUV":1550}},"OR":{"Klaipeda":{"Sedan":1700,"Crossover":1800,"SUV":2400},"Poti":{"Sedan":1500,"Crossover":1600,"SUV":2100}},"PA":{"Klaipeda":{"Sedan":700,"Crossover":750,"SUV":1000},"Poti":{"Sedan":900,"Crossover":1050,"SUV":1350}},"RI":{"Klaipeda":{"Sedan":700,"Crossover":750,"SUV":1000},"Poti":{"Sedan":900,"Crossover":1050,"SUV":1350}},"SC":{"Klaipeda":{"Sedan":700,"Crossover":750,"SUV":1000},"Poti":{"Sedan":900,"Crossover":1050,"SUV":1350}},"SD":{"Klaipeda":{"Sedan":900,"Crossover":950,"SUV":1250},"Poti":{"Sedan":1050,"Crossover":1200,"SUV":1550}},"TN":{"Klaipeda":{"Sedan":700,"Crossover":750,"SUV":1000},"Poti":{"Sedan":900,"Crossover":1050,"SUV":1350}},"TX":{"Klaipeda":{"Sedan":825,"Crossover":875,"SUV":1200},"Poti":{"Sedan":1100,"Crossover":1200,"SUV":1550}},"UT":{"Klaipeda":{"Sedan":1300,"Crossover":1350,"SUV":1700},"Poti":{"Sedan":1650,"Crossover":1750,"SUV":2050}},"VA":{"Klaipeda":{"Sedan":700,"Crossover":750,"SUV":1000},"Poti":{"Sedan":900,"Crossover":1050,"SUV":1350}},"VT":{"Klaipeda":{"Sedan":700,"Crossover":750,"SUV":1000},"Poti":{"Sedan":900,"Crossover":1050,"SUV":1350}},"WA":{"Klaipeda":{"Sedan":1700,"Crossover":1800,"SUV":2400},"Poti":{"Sedan":1500,"Crossover":1600,"SUV":2100}},"WI":{"Klaipeda":{"Sedan":900,"Crossover":950,"SUV":1250},"Poti":{"Sedan":1050,"Crossover":1200,"SUV":1550}},"WV":{"Klaipeda":{"Sedan":700,"Crossover":750,"SUV":1000},"Poti":{"Sedan":900,"Crossover":1050,"SUV":1350}},"WY":{"Klaipeda":{"Sedan":900,"Crossover":950,"SUV":1250},"Poti":{"Sedan":1050,"Crossover":1200,"SUV":1550}}}};
+/* ===== Функции, перенесённые без изменений из прошлой версии ===== */
+
+function calculateCopartAuctionFee(finalBidUsd) {
+    const bid = Number(finalBidUsd);
+    if (!Number.isFinite(bid) || bid <= 0) return 0;
+
+    // Copart U.S. Licensed Fees:
+    // Less than 25 vehicles, Non-Clean Title, Secured Payment Methods.
+    if (bid < 50) return 1;
+    if (bid < 100) return 1;
+    if (bid < 200) return 25;
+    if (bid < 300) return 60;
+    if (bid < 350) return 85;
+    if (bid < 400) return 100;
+    if (bid < 450) return 125;
+    if (bid < 500) return 135;
+    if (bid < 550) return 145;
+    if (bid < 600) return 155;
+    if (bid < 700) return 170;
+    if (bid < 800) return 195;
+    if (bid < 900) return 215;
+    if (bid < 1000) return 230;
+    if (bid < 1200) return 250;
+    if (bid < 1300) return 270;
+    if (bid < 1400) return 285;
+    if (bid < 1500) return 300;
+    if (bid < 1600) return 315;
+    if (bid < 1700) return 330;
+    if (bid < 1800) return 350;
+    if (bid < 2000) return 370;
+    if (bid < 2400) return 390;
+    if (bid < 2500) return 425;
+    if (bid < 3000) return 460;
+    if (bid < 3500) return 505;
+    if (bid < 4000) return 555;
+    if (bid < 4500) return 600;
+    if (bid < 5000) return 625;
+    if (bid < 5500) return 650;
+    if (bid < 6000) return 675;
+    if (bid < 6500) return 700;
+    if (bid < 7000) return 720;
+    if (bid < 7500) return 755;
+    if (bid < 8000) return 775;
+    if (bid < 9000) return 800;
+    if (bid < 10000) return 820;
+    if (bid < 11500) return 850;
+    if (bid < 12000) return 860;
+    if (bid < 12500) return 875;
+    if (bid < 15000) return 890;
+    return bid * 0.06;
+}
+
+function calculateIaaiAuctionFee(finalBidUsd) {
+    // По вашей просьбе дублируем тот же алгоритм расчета, что и для Copart.
+    return calculateCopartAuctionFee(finalBidUsd);
+}
+
+function calculateCopartVirtualBidFee(finalBidUsd, bidType) {
+    const bid = Number(finalBidUsd);
+    if (!Number.isFinite(bid) || bid < 0) return 0;
+    if (bidType === 'None') return 0;
+
+    if (bidType === 'PreBid') {
+        if (bid < 100) return 0;
+        if (bid < 500) return 40;
+        if (bid < 1000) return 55;
+        if (bid < 1500) return 75;
+        if (bid < 2000) return 85;
+        if (bid < 4000) return 100;
+        if (bid < 6000) return 110;
+        if (bid < 8000) return 125;
+        return 140;
+    }
+
+    // Live Bid
+    if (bid < 100) return 0;
+    if (bid < 500) return 50;
+    if (bid < 1000) return 65;
+    if (bid < 1500) return 85;
+    if (bid < 2000) return 95;
+    if (bid < 4000) return 110;
+    if (bid < 6000) return 125;
+    if (bid < 8000) return 145;
+    return 160;
+}
+
+function extractStateCodeFromTitle(title) {
+    // Ожидаем формат вроде "Houston, TX" или "TX" где-то в конце.
+    // Берем последнюю встреченную пару латинских букв (A-Z) как код штата.
+    if (!title) return '';
+    const matches = title.match(/\b[A-Z]{2}\b/g);
+    if (!matches || matches.length === 0) {
+        // Поддержка формата названий вида:
+        // "ADELANTO - California - Copart"
+        const normalized = String(title).toLowerCase();
+        const stateNameToCode = {
+            alabama: 'AL',
+            alaska: 'AK',
+            arizona: 'AZ',
+            arkansas: 'AR',
+            california: 'CA',
+            colorado: 'CO',
+            connecticut: 'CT',
+            delaware: 'DE',
+            florida: 'FL',
+            georgia: 'GA',
+            hawaii: 'HI',
+            idaho: 'ID',
+            illinois: 'IL',
+            indiana: 'IN',
+            iowa: 'IA',
+            kansas: 'KS',
+            kentucky: 'KY',
+            louisiana: 'LA',
+            maine: 'ME',
+            maryland: 'MD',
+            massachusetts: 'MA',
+            michigan: 'MI',
+            minnesota: 'MN',
+            mississippi: 'MS',
+            missouri: 'MO',
+            montana: 'MT',
+            nebraska: 'NE',
+            nevada: 'NV',
+            'new hampshire': 'NH',
+            'new jersey': 'NJ',
+            'new mexico': 'NM',
+            'new york': 'NY',
+            'north carolina': 'NC',
+            'north dakota': 'ND',
+            ohio: 'OH',
+            oklahoma: 'OK',
+            oregon: 'OR',
+            pennsylvania: 'PA',
+            'rhode island': 'RI',
+            'south carolina': 'SC',
+            'south dakota': 'SD',
+            tennessee: 'TN',
+            texas: 'TX',
+            utah: 'UT',
+            vermont: 'VT',
+            virginia: 'VA',
+            washington: 'WA',
+            'west virginia': 'WV',
+            wisconsin: 'WI',
+            wyoming: 'WY'
+        };
+
+        for (const [stateName, stateCode] of Object.entries(stateNameToCode)) {
+            if (normalized.includes(stateName)) {
+                return stateCode;
+            }
+        }
+        return '';
+    }
+    return matches[matches.length - 1];
+}
+
+function calculatePersonFuelDutyEuro(priceEuro, volume, age) {
+    const engine = Math.max(0, Number(volume) || 0);
+    const price = Math.max(0, Number(priceEuro) || 0);
+
+    if (age === 1) {
+        if (engine <= 1000) return engine * 1.5;
+        if (engine <= 1500) return engine * 1.7;
+        if (engine <= 1800) return engine * 2.5;
+        if (engine <= 2300) return engine * 2.7;
+        if (engine <= 3000) return engine * 3.0;
+        return engine * 3.6;
+    }
+
+    if (age === 2) {
+        if (engine <= 1000) return engine * 3.0;
+        if (engine <= 1500) return engine * 3.2;
+        if (engine <= 1800) return engine * 3.5;
+        if (engine <= 2300) return engine * 4.8;
+        if (engine <= 3000) return engine * 5.0;
+        return engine * 5.7;
+    }
+
+    // Для авто младше 3 лет:
+    // пошлина = max(% от цены, минимальная ставка EUR/см3),
+    // где минимальная ставка зависит от ценового диапазона авто.
+    let percentRate = 0.48;
+    let minPerCc = 20;
+
+    if (price <= 8500) {
+        percentRate = 0.54;
+        minPerCc = 2.5;
+    } else if (price <= 16700) {
+        percentRate = 0.48;
+        minPerCc = 3.5;
+    } else if (price <= 42300) {
+        percentRate = 0.48;
+        minPerCc = 5.5;
+    } else if (price <= 84500) {
+        percentRate = 0.48;
+        minPerCc = 7.5;
+    } else if (price <= 169000) {
+        percentRate = 0.48;
+        minPerCc = 15;
+    } else {
+        percentRate = 0.48;
+        minPerCc = 20;
+    }
+
+    return Math.max(price * percentRate, engine * minPerCc);
+}
+
+/* =======================================================================
+   КАЛЬКУЛЯТОР ДОСТАВКИ АВТО ИЗ США — версия 15.12.2026
+   Блок данных (TARIFFS) и функции аукционных сборов — выше.
+   ======================================================================= */
+
+/* ---------- Константы ---------- */
+const DEFAULT_BELARUS_DELIVERY = {
+  Poti:     { Regular: 3000, Large: 3000, Oversize: 3300 },
+  Klaipeda: { Regular: 1800, Large: 1800, Oversize: 1800 }
+};
+
+// Твоя таблица сборов (оставлена без изменений)
+const GATE_FEE_USD   = 125;
+const ENV_FEE_USD    = 15;
+const TITLE_FEE_USD  = 20;
+
+// Фоллбэки курсов, если API НБРБ недоступен (на 15.12.2026)
+const FALLBACK_USD_BYN = 3.04;
+const FALLBACK_EUR_USD = 1.0764;
+
+// Гос. платежи РБ (пост. №195 с 29.04.2026)
+const UTIL_BYN_YOUNG   = 624.92;   // до 3 лет включительно
+const UTIL_BYN_OLD     = 1282.02;  // более 3 лет
+const CUSTOMS_FEE_BYN  = 120;      // сбор за таможенные операции (Указ №443)
+const SVH_BYN          = 400;      // расходы на СВХ
+const SEA_AS_FEE_USD   = 150;      // сбор AS (Auto Solution)
+const SEA_EXTRA_USD    = 100;      // доп. 100$ к морской доставке (по запросу)
+const EV_FEE_USD       = 200;      // гибрид/электро: к стоимости доставки
+const ASSESSMENT_BYN   = 600;      // оценка таможенной стоимости
+
+const STORAGE_KEYS = {
+  seaRates:    'calculator.seaRatesByState.v2',   // совместим со старой версией
+  auctionRates:'calculator.auctionSizeRates.v3',
+  byDelivery:  'calculator.belarusDelivery.v1'
+};
+
+const SIZE_LABELS     = { Regular: 'Седан', Large: 'Кроссовер', Oversize: 'Внедорожник' };
+const SEA_KEY_BY_SIZE = { Regular: 'Sedan', Large: 'Crossover', Oversize: 'SUV' };
+const PORT_TITLES     = { Poti: 'Поти, Грузия', Klaipeda: 'Клайпеда, Литва' };
+
+const ENGINE_HINTS = {
+  fuel:   '',
+  hybrid: 'Гибриды HEV/PHEV с 2026 оформляются как обычные авто с ДВС — единая ставка по объёму ДВС. НДС-льгот нет.',
+  bev:    'Квота 0% исчерпана 05.09.2026 → пошлина 15% от таможенной стоимости. НДС 0% для авто не старше 5 лет (Указ №92 до 31.12.2028), иначе 20%.',
+  erev:   'Последовательные гибриды (EREV) с 2026: пошлина 15% + НДС 20% от (стоимости + пошлины). Льгот нет.'
+};
+
+/* ---------- Рабочие данные (могут правиться редактором тарифов) ---------- */
+let copartRates, iaaiRates, seaPortRates, seaStateRates, byDelivery;
+
+function resetDataFromTariffs() {
+  copartRates    = JSON.parse(JSON.stringify(TARIFFS.copart));
+  iaaiRates      = JSON.parse(JSON.stringify(TARIFFS.iaai));
+  seaPortRates   = JSON.parse(JSON.stringify(TARIFFS.seaPort));
+  seaStateRates  = JSON.parse(JSON.stringify(TARIFFS.seaState));
+  byDelivery     = JSON.parse(JSON.stringify(DEFAULT_BELARUS_DELIVERY));
+}
+resetDataFromTariffs();
+
+let isManual = false;
+let lastCustoms = null;   // последний расчёт таможни (для детализации в просчёте)
+
+/* ---------- Утилиты ---------- */
+const $ = (id) => document.getElementById(id);
+const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+const num = (id) => { const el = document.getElementById(id); return el ? (parseFloat(el.value) || 0) : 0; };
+const fmt = (n) => (Number(n) || 0).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function getCheckedValue(name, fallback) {
+  const node = document.querySelector('input[name="' + name + '"]:checked');
+  return node ? node.value : fallback;
+}
+const getEngine = () => getCheckedValue('rb-engine', 'fuel');
+const currentSize   = () => ($('vehicle-type-select') || {}).value || 'Regular';
+const currentPort   = () => ($('port-select') || {}).value || 'Poti';
+const currentCompany= () => ($('auction-company-select') || {}).value || 'Copart';
+
+/* =======================================================================
+   ЧИСТЫЕ ФУНКЦИИ РАСЧЁТА (тестируются без браузера)
+   ======================================================================= */
+
+function calcAuctionFeeTotal(bid) {
+  const b = Number(bid);
+  if (!Number.isFinite(b) || b <= 0) return 0;
+  const base  = calculateCopartAuctionFee(b);       // твоя таблица (Copart = IAAI)
+  const virt  = calculateCopartVirtualBidFee(b, 'LiveBid');
+  return r2(base + GATE_FEE_USD + virt + ENV_FEE_USD + TITLE_FEE_USD);
+}
+
+function utilByn(age) {
+  return Number(age) === 0 ? UTIL_BYN_YOUNG : UTIL_BYN_OLD;
+}
+
+/**
+ * Таможенные платежи физлица (личное пользование).
+ * engine: fuel | hybrid | bev | erev
+ * age: 0 = менее 3 лет, 1 = 3–5 лет, 2 = более 5 лет
+ * priceEur: таможенная стоимость, €
+ * decree140: льгота 50% (Указ №140)
+ */
+function calcCustoms(opts) {
+  const engine    = opts.engine || 'fuel';
+  const age       = Number(opts.age) || 0;
+  const volume    = Math.max(0, Number(opts.volume) || 0);
+  const priceEur  = Math.max(0, Number(opts.priceEur) || 0);
+  const half      = opts.decree140 ? 0.5 : 1;
+
+  let dutyEur = 0;
+  let vatEur  = 0;
+  let assessmentByn = 0;
+
+  if (engine === 'bev') {
+    // Квота 0% исчерпана: пошлина 15%; НДС 0% если ≤5 лет (иначе 20%)
+    const fullDuty = priceEur * 0.15;
+    const fullVat  = age <= 1 ? 0 : (priceEur + fullDuty) * 0.20;
+    dutyEur = fullDuty * half;
+    vatEur  = fullVat  * half;
+    assessmentByn = ASSESSMENT_BYN;
+  } else if (engine === 'erev') {
+    const fullDuty = priceEur * 0.15;
+    const fullVat  = (priceEur + fullDuty) * 0.20;
+    dutyEur = fullDuty * half;
+    vatEur  = fullVat  * half;
+    assessmentByn = ASSESSMENT_BYN;
+  } else {
+    // Бензин/дизель и гибриды HEV/PHEV — единая ставка (НДС внутри)
+    dutyEur = calculatePersonFuelDutyEuro(priceEur, volume, age) * half;
+    if (age === 0) assessmentByn = ASSESSMENT_BYN;
+  }
+
+  return {
+    engine, age,
+    dutyEur: r2(dutyEur),
+    vatEur: r2(vatEur),
+    totalEur: r2(dutyEur + vatEur),
+    utilByn: utilByn(age),
+    customsFeeByn: CUSTOMS_FEE_BYN,
+    svhByn: SVH_BYN,
+    assessmentByn,
+    decree140: !!opts.decree140
+  };
+}
+
+/* Доп. сборы к доставке: море (AS 150 + доп. 100) и +200 при гибриде/электро */
+function extraDeliveryFees(engine, hasSea) {
+  let f = 0;
+  if (hasSea) f += SEA_AS_FEE_USD + SEA_EXTRA_USD;
+  if (engine === 'hybrid' || engine === 'bev') f += EV_FEE_USD;
+  return f;
+}
+
+/** Расходы по Америке: P = (Q+W+E+R+T+доп. сборы доставки) + комиссия + услуга компании */
+function calcAmerica(o) {
+  const extra = extraDeliveryFees(o.engine, (o.seaDelivery || 0) > 0);
+  const base = (o.bid || 0) + (o.auctionFee || 0) + (o.usDelivery || 0) +
+               (o.seaDelivery || 0) + (o.byDelivery || 0) + extra;
+  const transfer = base * (o.commissionPct || 0) / 100 + (o.commissionFixed || 0);
+  const total = base + transfer + (o.companyFeeByn || 0) / (o.usdRate || 1);
+  return { base: r2(base), transfer: r2(transfer), total: r2(total), extra: r2(extra) };
+}
+
+/** Таможенные расходы в $ */
+function calcCustomsUsd(o) {
+  const eur = (o.paymentEur || 0) * (o.eurUsd || 1);
+  const byn = ((o.utilByn || 0) + (o.customsFeeByn || 0) + (o.svhByn || 0) +
+               (o.assessmentByn || 0)) / (o.usdRate || 1);
+  return r2(eur + byn);
+}
+
+/* ---------- Тарифные выборки ---------- */
+function findLocationTitle(company, query) {
+  const table = company === 'IAAI' ? iaaiRates : copartRates;
+  const q = (query || '').trim();
+  if (!q) return '';
+  if (Object.prototype.hasOwnProperty.call(table, q)) return q;
+  const lower = q.toLowerCase();
+  for (const title of Object.keys(table)) {
+    if (title.toLowerCase() === lower) return title;
+  }
+  return '';
+}
+
+function auctionRateFor(company, locationTitle, size) {
+  const table = company === 'IAAI' ? iaaiRates : copartRates;
+  const rec = table[locationTitle];
+  if (!rec) return 0;
+  const v = Number(rec[size]);
+  return Number.isFinite(v) ? v : 0;
+}
+
+function seaRateFor(stateCode, portKey, size) {
+  const sk = SEA_KEY_BY_SIZE[size] || size;
+  const stateRec = stateCode ? seaStateRates[stateCode] : null;
+  const statePort = stateRec ? stateRec[portKey] : null;
+  const stateVal = statePort ? Number(statePort[sk]) : NaN;
+  if (Number.isFinite(stateVal) && stateVal > 0) return stateVal;
+  const base = seaPortRates[portKey] ? Number(seaPortRates[portKey][sk]) : NaN;
+  return Number.isFinite(base) && base > 0 ? base : 0;
+}
+
+function byRateFor(portKey, size) {
+  const rec = byDelivery[portKey] ? byDelivery[portKey][size] : null;
+  const v = Number(rec);
+  return Number.isFinite(v) ? v : 0;
+}
+
+/* =======================================================================
+   СОХРАНЕНИЕ ТАРИФОВ (localStorage)
+   ======================================================================= */
+
+function overlay(target, saved) {
+  if (!saved || typeof saved !== 'object') return;
+  for (const key of Object.keys(saved)) {
+    const v = saved[key];
+    if (v && typeof v === 'object' && !Array.isArray(v)) {
+      target[key] = target[key] && typeof target[key] === 'object' ? target[key] : {};
+      overlay(target[key], v);
+    } else {
+      target[key] = v;
+    }
+  }
+}
+
+function loadPersistedTariffs() {
+  try {
+    const s = localStorage.getItem(STORAGE_KEYS.seaRates);
+    if (s) overlay(seaStateRates, JSON.parse(s));
+  } catch (e) { console.warn('Не удалось загрузить морские ставки:', e); }
+  try {
+    const s = localStorage.getItem(STORAGE_KEYS.auctionRates);
+    if (s) {
+      const p = JSON.parse(s);
+      const applyTable = (table, saved) => {
+        if (!saved || typeof saved !== 'object') return;
+        for (const title of Object.keys(saved)) {
+          const v = saved[title];
+          if (Array.isArray(v) && v.length === 3) {
+            table[title] = { Regular: Number(v[0]) || 0, Large: Number(v[1]) || 0, Oversize: Number(v[2]) || 0 };
+          } else if (v && typeof v === 'object') {
+            table[title] = v;
+          }
+        }
+      };
+      if (p.Copart) applyTable(copartRates, p.Copart);
+      if (p.IAAI)  applyTable(iaaiRates,  p.IAAI);
+    }
+  } catch (e) { console.warn('Не удалось загрузить ставки локаций:', e); }
+  try {
+    const s = localStorage.getItem(STORAGE_KEYS.byDelivery);
+    if (s) overlay(byDelivery, JSON.parse(s));
+  } catch (e) { console.warn('Не удалось загрузить доставку в РБ:', e); }
+}
+
+function persist(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); }
+  catch (e) { console.warn('Не удалось сохранить:', e); }
+}
+
+/* Сохраняем только отличия от стандартных таблиц:
+   обновление встроенных тарифов не будет затёрто старыми правками. */
+function seaRatesDiff() {
+  const diff = {};
+  for (const st of Object.keys(seaStateRates)) {
+    for (const port of Object.keys(seaStateRates[st])) {
+      for (const k of Object.keys(seaStateRates[st][port])) {
+        const cur = seaStateRates[st][port][k];
+        const base = TARIFFS.seaState[st] && TARIFFS.seaState[st][port]
+          ? TARIFFS.seaState[st][port][k] : undefined;
+        if (cur !== base) {
+          diff[st] = diff[st] || {};
+          diff[st][port] = diff[st][port] || {};
+          diff[st][port][k] = cur;
+        }
+      }
+    }
+  }
+  return diff;
+}
+
+function auctionRatesDiff() {
+  const diff = { Copart: {}, IAAI: {} };
+  const pairs = [
+    ['Copart', copartRates, TARIFFS.copart],
+    ['IAAI', iaaiRates, TARIFFS.iaai]
+  ];
+  for (const [company, cur, base] of pairs) {
+    for (const title of Object.keys(cur)) {
+      const c = cur[title], b = base[title];
+      const changed = !b || c.Regular !== b.Regular || c.Large !== b.Large || c.Oversize !== b.Oversize;
+      if (changed) diff[company][title] = [c.Regular, c.Large, c.Oversize];
+    }
+  }
+  if (!Object.keys(diff.Copart).length) delete diff.Copart;
+  if (!Object.keys(diff.IAAI).length) delete diff.IAAI;
+  return diff;
+}
+
+function byDeliveryDiff() {
+  const diff = {};
+  for (const port of Object.keys(byDelivery)) {
+    for (const size of Object.keys(byDelivery[port])) {
+      if (byDelivery[port][size] !== DEFAULT_BELARUS_DELIVERY[port][size]) {
+        diff[port] = diff[port] || {};
+        diff[port][size] = byDelivery[port][size];
+      }
+    }
+  }
+  return diff;
+}
+
+/* =======================================================================
+   DOM: обновление формы
+   ======================================================================= */
+
+function fillVolumeSelect() {
+  const sel = $('rb-volume');
+  if (!sel || sel.options.length) return;
+  for (let v = 600; v <= 7000; v += 100) {
+    const opt = document.createElement('option');
+    opt.value = String(v);
+    opt.textContent = v + ' см³';
+    if (v === 2000) opt.selected = true;
+    sel.appendChild(opt);
+  }
+}
+
+function fillLocationList() {
+  const list = $('auction-location-list');
+  if (!list) return;
+  list.innerHTML = '';
+  const table = currentCompany() === 'IAAI' ? iaaiRates : copartRates;
+  for (const title of Object.keys(table)) {
+    const opt = document.createElement('option');
+    opt.value = title;
+    list.appendChild(opt);
+  }
+}
+
+function fillByInputs() {
+  for (const port of Object.keys(DEFAULT_BELARUS_DELIVERY)) {
+    for (const size of Object.keys(DEFAULT_BELARUS_DELIVERY[port])) {
+      const el = $('by-' + port + '-' + size);
+      if (el) el.value = String(byDelivery[port][size]);
+    }
+  }
+}
+
+function fillEditorStates() {
+  const sel = $('editor-state');
+  if (!sel) return;
+  const states = Object.keys(seaStateRates).sort();
+  const prev = sel.value;
+  sel.innerHTML = '';
+  for (const st of states) {
+    const opt = document.createElement('option');
+    opt.value = st;
+    opt.textContent = st;
+    sel.appendChild(opt);
+  }
+  if (states.indexOf(prev) >= 0) sel.value = prev;
+}
+
+function fillEditorAuctionList() {
+  const list = $('editor-auction-location-list');
+  if (!list) return;
+  list.innerHTML = '';
+  const company = ($('editor-auction-company') || {}).value || 'Copart';
+  const table = company === 'IAAI' ? iaaiRates : copartRates;
+  for (const title of Object.keys(table)) {
+    const opt = document.createElement('option');
+    opt.value = title;
+    list.appendChild(opt);
+  }
+}
+
+/* ---------- Тарифы: море ---------- */
+function prefillSeaRate() {
+  const st = ($('editor-state') || {}).value;
+  const port = ($('editor-port') || {}).value;
+  const veh = ($('editor-vehicle') || {}).value;
+  const out = $('editor-sea-price');
+  if (!st || !port || !veh || !out) return;
+  const rec = seaStateRates[st] && seaStateRates[st][port];
+  const v = rec ? Number(rec[veh]) : NaN;
+  out.value = Number.isFinite(v) ? String(v) : '';
+}
+
+function saveSeaRate() {
+  const st = ($('editor-state') || {}).value;
+  const port = ($('editor-port') || {}).value;
+  const veh = ($('editor-vehicle') || {}).value;
+  const price = parseFloat(($('editor-sea-price') || {}).value);
+  if (!st || !port || !veh || !Number.isFinite(price) || price < 0) return;
+  seaStateRates[st] = seaStateRates[st] || {};
+  seaStateRates[st][port] = seaStateRates[st][port] || {};
+  seaStateRates[st][port][veh] = price;
+  persist(STORAGE_KEYS.seaRates, seaRatesDiff());
+  flashSaved($('editor-sea-price'));
+  updateDeliveryFromTariffs();
+  calculate();
+}
+
+/* ---------- Тарифы: локации аукционов ---------- */
+function onEditorCompanyChange() {
+  fillEditorAuctionList();
+  const input = $('editor-auction-location');
+  if (input) input.value = '';
+  prefillAuctionRate();
+}
+
+function prefillAuctionRate() {
+  const company = ($('editor-auction-company') || {}).value || 'Copart';
+  const input = $('editor-auction-location');
+  const out = $('editor-price-Regular');
+  if (!input || !out) return;
+  const title = findLocationTitle(company, input.value);
+  const table = company === 'IAAI' ? iaaiRates : copartRates;
+  const rec = title ? table[title] : null;
+  for (const size of ['Regular', 'Large', 'Oversize']) {
+    const el = $('editor-price-' + size);
+    if (el) el.value = rec && Number.isFinite(Number(rec[size])) ? String(Number(rec[size])) : '';
+  }
+}
+
+function saveAuctionRate() {
+  const company = ($('editor-auction-company') || {}).value || 'Copart';
+  const input = $('editor-auction-location');
+  const title = input ? findLocationTitle(company, input.value) : '';
+  if (!title) { alert('Выбери локацию из списка (введи название целиком).'); return; }
+  const table = company === 'IAAI' ? iaaiRates : copartRates;
+  const rec = table[title] || (table[title] = { Regular: 0, Large: 0, Oversize: 0 });
+  for (const size of ['Regular', 'Large', 'Oversize']) {
+    const v = parseFloat(($('editor-price-' + size) || {}).value);
+    if (Number.isFinite(v) && v >= 0) rec[size] = v;
+  }
+  persist(STORAGE_KEYS.auctionRates, auctionRatesDiff());
+  flashSaved($('editor-price-Oversize'));
+  updateDeliveryFromTariffs();
+  calculate();
+}
+
+/* ---------- Тарифы: доставка в РБ ---------- */
+function onByDeliveryInput() {
+  for (const port of Object.keys(DEFAULT_BELARUS_DELIVERY)) {
+    for (const size of Object.keys(DEFAULT_BELARUS_DELIVERY[port])) {
+      const el = $('by-' + port + '-' + size);
+      if (!el) continue;
+      const v = parseFloat(el.value);
+      if (Number.isFinite(v) && v >= 0) byDelivery[port][size] = v;
+    }
+  }
+  persist(STORAGE_KEYS.byDelivery, byDeliveryDiff());
+  updateDeliveryFromTariffs();
+  calculate();
+}
+
+function resetTariffs() {
+  if (!confirm('Сбросить все сохранённые тарифы (море, локации, доставка в РБ) к стандартным?')) return;
+  try {
+    localStorage.removeItem(STORAGE_KEYS.seaRates);
+    localStorage.removeItem(STORAGE_KEYS.auctionRates);
+    localStorage.removeItem(STORAGE_KEYS.byDelivery);
+  } catch (e) { /* ignore */ }
+  resetDataFromTariffs();
+  fillByInputs();
+  fillEditorStates();
+  fillEditorAuctionList();
+  prefillSeaRate();
+  prefillAuctionRate();
+  fillLocationList();
+  updateDeliveryFromTariffs();
+  calculate();
+}
+
+function flashSaved(el) {
+  if (!el) return;
+  const prev = el.style.borderColor;
+  el.style.borderColor = '#22c55e';
+  setTimeout(() => { el.style.borderColor = prev; }, 900);
+}
+
+/* =======================================================================
+   DOM: пересчёт
+   ======================================================================= */
+
+function syncAuctionFee() {
+  if (isManual) return;
+  const w = $('W');
+  if (w) w.value = String(calcAuctionFeeTotal(num('Q')));
+}
+
+/** E, R, T — из тарифов (если не ручной режим) */
+function updateDeliveryFromTariffs() {
+  if (isManual) return;
+  const size = currentSize();
+  const port = currentPort();
+  const company = currentCompany();
+  const locTitle = $('auction-location-select') ? $('auction-location-select').value : '';
+  const matched = findLocationTitle(company, locTitle);
+
+  const eInput = $('E');
+  if (eInput) eInput.value = String(matched ? auctionRateFor(company, matched, size) : 0);
+
+  const stateCode = matched ? extractStateCodeFromTitle(matched) : '';
+  const rInput = $('R');
+  if (rInput) rInput.value = String(seaRateFor(stateCode, port, size));
+
+  const tInput = $('T');
+  if (tInput) tInput.value = String(byRateFor(port, size));
+}
+
+function updateAuctionCompany() {
+  fillLocationList();
+  const input = $('auction-location-select');
+  if (input) input.value = '';
+  updateDeliveryFromTariffs();
+  calculate();
+}
+
+function updateAuctionLocation() { updateDeliveryFromTariffs(); calculate(); }
+function updateSize()            { updateDeliveryFromTariffs(); calculate(); }
+function updatePort()            { updateDeliveryFromTariffs(); calculate(); }
+
+function onBidInput() {
+  syncAuctionFee();
+  calculateRbCustoms();
+}
+
+function updateTransferCommission() {
+  const sel = $('transfer-commission-select');
+  const y = $('Y'), y1 = $('Y1');
+  if (!y || !y1) return;
+  if (!sel) { y.value = '3.5'; y1.value = '0'; calculate(); return; }
+  if (sel.value === 'bank')        { y.value = '3.6'; y1.value = '130'; }
+  else if (sel.value === 'crypto') { y.value = '2.5'; y1.value = '0'; }
+  else                             { y.value = '3.5'; y1.value = '0'; }
+  calculate();
+}
+
+function toggleEngineVisibility() {
+  const engine = getEngine();
+  const showVolume = engine === 'fuel' || engine === 'hybrid';
+  const volRow = $('rb-volume-row');
+  if (volRow) volRow.style.display = showVolume ? 'flex' : 'none';
+  const hint = $('rb-engine-hint');
+  if (hint) hint.textContent = ENGINE_HINTS[engine] || '';
+  const aLabel = $('A-label');
+  if (aLabel) {
+    aLabel.textContent = (engine === 'bev' || engine === 'erev')
+      ? 'Таможенный платёж (пошлина + НДС)'
+      : 'Таможенный платёж (единая ставка)';
+  }
+}
+
+function onEngineChange() {
+  toggleEngineVisibility();
+  calculateRbCustoms();
+}
+
+function calculateRbCustoms(triggerCalculate) {
+  if (triggerCalculate === undefined) triggerCalculate = true;
+  if (!isManual) syncAuctionFee();
+
+  const engine    = getEngine();
+  const age       = parseInt(($('rb-age') || {}).value, 10) || 0;
+  const volume    = num('rb-volume');
+  const priceEur  = (num('Q') + num('W')) / (num('kurs2') || FALLBACK_EUR_USD);
+  const decree140 = $('rb-discount') ? $('rb-discount').checked : false;
+
+  lastCustoms = calcCustoms({ engine, age, volume, priceEur, decree140 });
+
+  if (!isManual) {
+    $('A').value = lastCustoms.totalEur.toFixed(2);
+    $('S').value = lastCustoms.utilByn.toFixed(2);
+    $('D').value = lastCustoms.customsFeeByn.toFixed(2);
+    $('F').value = lastCustoms.svhByn.toFixed(2);
+  }
+  if (triggerCalculate) calculate();
+}
+
+function assessmentByn() {
+  return lastCustoms ? lastCustoms.assessmentByn : 0;
+}
+
+function calculate() {
+  const usdRate = num('kurs') || FALLBACK_USD_BYN;
+  const eurUsd  = num('kurs2') || FALLBACK_EUR_USD;
+
+  const america = calcAmerica({
+    bid: num('Q'), auctionFee: num('W'),
+    usDelivery: num('E'), seaDelivery: num('R'), byDelivery: num('T'),
+    commissionPct: num('Y'), commissionFixed: num('Y1'),
+    companyFeeByn: num('U'), usdRate, engine: getEngine()
+  });
+  const pEl = $('P'); if (pEl) pEl.textContent = fmt(america.total);
+
+  const customsUsd = calcCustomsUsd({
+    paymentEur: num('A'), eurUsd, usdRate,
+    utilByn: num('S'), customsFeeByn: num('D'), svhByn: num('F'),
+    assessmentByn: assessmentByn()
+  });
+  const oEl = $('O'); if (oEl) oEl.textContent = fmt(customsUsd);
+
+  const J = r2(america.total + customsUsd);
+  const jEl = $('J'); if (jEl) jEl.textContent = fmt(J);
+  const jbEl = $('J_byn'); if (jbEl) jbEl.textContent = fmt(J * usdRate);
+
+  updateBreakdown();
+}
+
+/* =======================================================================
+   Просчёт по сделке / копирование
+   ======================================================================= */
+
+function buildResultText(opts) {
+  const size = currentSize();
+  const port = currentPort();
+  const company = currentCompany();
+  const locTitle = $('auction-location-select') ? $('auction-location-select').value.trim() : '';
+  const matched = findLocationTitle(company, locTitle);
+  const engine = getEngine();
+  const decree140 = $('rb-discount') ? $('rb-discount').checked : false;
+
+  const Q = num('Q'), W = num('W'), E = num('E'), R = num('R'), T = num('T');
+  const Y = num('Y'), Y1 = num('Y1'), U = num('U');
+  const A = num('A'), S = num('S'), D = num('D'), F = num('F');
+  const assessment = assessmentByn();
+  const usdRate = num('kurs') || FALLBACK_USD_BYN;
+
+  const america = calcAmerica({
+    bid: Q, auctionFee: W, usDelivery: E, seaDelivery: R, byDelivery: T,
+    commissionPct: Y, commissionFixed: Y1, companyFeeByn: U, usdRate, engine
+  });
+  const customsUsd = calcCustomsUsd({
+    paymentEur: A, eurUsd: num('kurs2') || FALLBACK_EUR_USD, usdRate,
+    utilByn: S, customsFeeByn: D, svhByn: F, assessmentByn: assessment
+  });
+  const J = r2(america.total + customsUsd);
+
+  // Шапка (Габарит/Порт/Аукцион/Локация) убрана из копирования по запросу
+  const lines = [];
+  lines.push('Ставка на аукционе: ' + fmt(Q) + '$');
+  lines.push('Аукционный сбор: ' + fmt(W) + '$');
+  // Все доставки одной строкой (поручено при копировании): аукцион→порт + море + по РБ + доп. сборы
+  const extra = extraDeliveryFees(engine, R > 0);
+  lines.push('Доставка в Беларусь (через порт ' + (PORT_TITLES[port] || port) + '): ' + fmt(E + R + T + extra) + '$');
+  lines.push('Комиссия банка: ' + fmt(america.transfer) + '$ (' + Y + '% + ' + fmt(Y1) + '$)');
+  lines.push('Услуга компании: ' + fmt(U) + ' BYN');
+  lines.push('Итого расходы по Америке: ' + fmt(america.total) + '$');
+  lines.push('');
+
+  if ((engine === 'bev' || engine === 'erev') && !isManual && lastCustoms) {
+    lines.push('Пошлина 15%: ' + fmt(lastCustoms.dutyEur) + '€' +
+      (decree140 ? ' (с льготой Указа №140 — уже с учётом 50%)' : ''));
+    lines.push('НДС: ' + fmt(lastCustoms.vatEur) + '€' +
+      (engine === 'bev' ? ' (0% для авто ≤5 лет)' : ''));
+    lines.push('Таможенный платёж итого: ' + fmt(A) + '€');
+  } else {
+    lines.push('Таможенная пошлина: ' + fmt(A) + '€');
+  }
+  lines.push('Утилизационный сбор: ' + fmt(S) + ' BYN');
+  lines.push('Таможенный сбор: ' + fmt(D) + ' BYN');
+  lines.push('Расходы на СВХ: ' + fmt(F) + ' BYN (включает оплату декларанту, стоянку, разгрузку авто и складирование)');
+  if (assessment > 0) lines.push('Оценка таможенной стоимости: ' + fmt(assessment) + ' BYN');
+  lines.push('Итого таможенные расходы: ' + fmt(customsUsd) + '$');
+  lines.push('');
+  lines.push('Общая сумма: ' + fmt(J) + '$ (' + fmt(J * usdRate) + ' BYN)');
+  if (decree140) {
+    lines.push('');
+    lines.push('Данный расчет произведен под 140 указ президента Республики Беларусь.');
+  }
+  return lines.join('\n');
+}
+
+function updateBreakdown() {
+  const node = $('calc-breakdown');
+  if (node) node.textContent = buildResultText({ header: false });
+}
+
+function copyResults() {
+  const text = buildResultText();
+  const btn = document.querySelector('.copy-btn');
+  const setCopied = () => {
+    if (!btn) return;
+    btn.classList.add('copied');
+    const label = btn.childNodes[btn.childNodes.length - 1];
+    btn.innerHTML = '✓ Скопировано!';
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 17.929H6c-1.105 0-2-.912-2-2.036V5.036C4 3.91 4.895 3 6 3h8c1.105 0 2 .911 2 2.036v1.866m-6 .17h8c1.105 0 2 .91 2 2.035v10.857C20 21.09 19.105 22 18 22h-8c-1.105 0-2-.911-2-2.036V9.107c0-1.124.895-2.036 2-2.036z"></path></svg> Копировать результаты';
+    }, 1800);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(setCopied).catch(() => fallbackCopy(text, setCopied));
+  } else {
+    fallbackCopy(text, setCopied);
+  }
+}
+
+function fallbackCopy(text, done) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch (e) { /* ignore */ }
+  document.body.removeChild(ta);
+  done();
+}
+
+/* =======================================================================
+   Ручной режим
+   ======================================================================= */
+
+function setManualMode(enabled) {
+  if (document.body.classList.contains('calc-embed') && enabled) return;
+  isManual = !!enabled;
+  document.body.classList.toggle('manual-mode', isManual);
+  document.querySelectorAll('[data-manual-editable]').forEach((input) => {
+    if (input instanceof HTMLInputElement) input.readOnly = !isManual;
+  });
+  if (!isManual) {
+    syncAuctionFee();
+    calculateRbCustoms(false);
+    updateDeliveryFromTariffs();
+  }
+  calculate();
+}
+
+function toggleManualMode() {
+  if (typeof window !== 'undefined' && window.CLIENT_MODE) return; // клиентская версия
+  if (document.body.classList.contains('calc-embed')) return;
+  const toggle = $('manual-mode-toggle');
+  setManualMode(!!(toggle && toggle.checked));
+}
+
+/* =======================================================================
+   Курсы НБРБ
+   ======================================================================= */
+
+async function fetchExchangeRates() {
+  const kl = $('kurs-loading');
+  const kl2 = $('kurs-loading2');
+  try {
+    const [usdResp, eurResp] = await Promise.all([
+      fetch('https://api.nbrb.by/exrates/rates/USD?parammode=2'),
+      fetch('https://api.nbrb.by/exrates/rates/EUR?parammode=2')
+    ]);
+    if (!usdResp.ok || !eurResp.ok) throw new Error('API error');
+    const usdJson = await usdResp.json();
+    const eurJson = await eurResp.json();
+    const usd = Number(usdJson.Cur_OfficialRate);
+    const eur = Number(eurJson.Cur_OfficialRate);
+    if (!Number.isFinite(usd) || !Number.isFinite(eur) || usd <= 0 || eur <= 0) {
+      throw new Error('Bad rates');
+    }
+    if (!isManual) {
+      $('kurs').value = usd.toFixed(4);
+      $('kurs2').value = (eur / usd).toFixed(4);
+    }
+    let dateStr = '';
+    try {
+      dateStr = new Date(usdJson.Date).toLocaleDateString('ru-RU');
+    } catch (e) { dateStr = ''; }
+    if (kl)  kl.textContent  = dateStr ? '(курс НБ РБ на ' + dateStr + ')' : '(курс НБ РБ)';
+    if (kl2) kl2.textContent = '(EUR/USD по курсу НБ РБ)';
+    calculateRbCustoms();
+  } catch (e) {
+    console.warn('Не удалось получить курс:', e);
+    if (kl)  kl.textContent  = '(курс по умолчанию ' + FALLBACK_USD_BYN + ')';
+    if (kl2) kl2.textContent = '(курс по умолчанию ' + FALLBACK_EUR_USD + ')';
+    calculateRbCustoms();
+  }
+}
+
+/* =======================================================================
+   Режим встраивания (лендинг ?embed=1)
+   ======================================================================= */
+
+function applyEmbedMode() {
+  const y = $('Y'), y1 = $('Y1');
+  if (y)  y.value  = '3.5';
+  if (y1) y1.value = '0';
+  const sel = $('transfer-commission-select');
+  if (sel && !document.querySelector('.embed-fixed-commission')) {
+    const fixed = document.createElement('div');
+    fixed.className = 'embed-fixed-commission';
+    fixed.textContent = '3.5%';
+    sel.replaceWith(fixed);
+  }
+  const toggle = $('manual-mode-toggle');
+  if (toggle) toggle.checked = false;
+}
+
+/* =======================================================================
+   Инициализация
+   ======================================================================= */
+
+function initAntonCalculator() {
+  // Режим встраивания на лендинге: index.html?embed=1
+  if (new URLSearchParams(location.search).get('embed') === '1') {
+    const h = document.querySelector('header.header');
+    if (h) h.remove();
+    document.body.classList.add('calc-embed');
+  }
+
+  resetDataFromTariffs();
+  loadPersistedTariffs();
+
+  const isEmbed = document.body.classList.contains('calc-embed');
+  if (isEmbed) applyEmbedMode();
+
+  fillVolumeSelect();
+  fillLocationList();
+  fillByInputs();
+  fillEditorStates();
+  fillEditorAuctionList();
+  prefillSeaRate();
+  prefillAuctionRate();
+  toggleEngineVisibility();
+
+  setManualMode(false);
+  syncAuctionFee();
+  calculateRbCustoms(false);
+  updateDeliveryFromTariffs();
+  calculate();
+
+  if (new URLSearchParams(location.search).get('lotembed') === '1') {
+    const auction = new URLSearchParams(location.search).get('auction');
+    if (auction === 'IAAI' || auction === 'Copart') { $('auction-company-select').value = auction; updateAuctionCompany(); }
+  }
+  fetchExchangeRates();
+}
+
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  window.initAntonCalculator = initAntonCalculator;
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAntonCalculator);
+  } else {
+    initAntonCalculator();
+  }
+}
+</script>
+<script>
+(function(){var el=document.getElementById('kurs-loading'), out=document.getElementById('hz-rate');function show(){var t=el.textContent||'';out.textContent=t.includes('по умолчанию')?'Не удалось загрузить курс НБ РБ. Используются значения по умолчанию — расчёт может быть неточным. Уточните стоимость у специалиста.':t.includes('НБ РБ')?'Курс валют: '+t:'Загружаем курсы НБ РБ…';}new MutationObserver(show).observe(el,{childList:true,characterData:true,subtree:true});show();})();
+</script>
+<script>
+(function(){
+  var dirSel=document.getElementById('fdir');
+  var reduceMo=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* ---------- form ---------- */
+  var form=document.getElementById('leadForm'), okBox=document.getElementById('okBox'),
+      okTitle=document.getElementById('okTitle'), okDesc=document.getElementById('okDesc'),
+      okText=document.getElementById('okText'), okTg=document.getElementById('okTg'),
+      okCall=document.getElementById('okCall'), okCopy=document.getElementById('okCopy'),
+      okBack=document.getElementById('okBack'),
+      submitBtn=document.getElementById('leadSubmit'), submitLabel=document.getElementById('leadSubmitLabel');
+
+  function buildMessage(d){
+    return 'Заявка на подбор авто (сайт Горизонт Авто)\n'+
+      'Имя: '+d.name+'\n'+
+      'Телефон: '+d.phone+'\n'+
+      'Направление: '+d.dir+'\n'+
+      'Бюджет под ключ: '+d.budget+'\n'+
+      (d.car?'Авто / лот: '+d.car+'\n':'')+
+      (d.comment?'Комментарий: '+d.comment+'\n':'');
+  }
+  function copyText(t){
+    if(navigator.clipboard&&navigator.clipboard.writeText){ return navigator.clipboard.writeText(t); }
+    return new Promise(function(res,rej){
+      try{ var ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); res();
+      }catch(e){ rej(e); }
+    });
+  }
+  function showResult(state,d,notify){
+    var success = state==='ok';
+    okBox.classList.add('on');
+    okBox.classList.toggle('ok--err',!success);
+    form.style.display='none';
+    if(success){
+      okTitle.textContent='Заявка отправлена!';
+      okDesc.textContent = notify==='phone'
+        ? 'Мы получили заявку и позвоним вам по номеру '+d.phone+' в ближайшее время.'
+        : 'Мы получили заявку и свяжемся с вами по номеру '+d.phone+' в ближайшее время.';
+      okText.hidden=true; okTg.hidden=true; okCall.hidden=true; okCopy.hidden=true;
+      okBack.textContent='Отправить ещё одну заявку';
+    } else {
+      var text=buildMessage(d);
+      okTitle.textContent='Не удалось отправить автоматически';
+      okDesc.textContent='Связь с сервером не установилась. Позвоните нам или отправьте готовый текст в Telegram — ответим так же быстро.';
+      okText.value=text; okText.hidden=false;
+      okTg.href='https://t.me/horizontauto?text='+encodeURIComponent(text);
+      okTg.hidden=false; okCall.hidden=false; okCopy.hidden=false;
+      okBack.textContent='Вернуться к форме';
+    }
+    okBox.scrollIntoView({behavior:reduceMo?'auto':'smooth',block:'center'});
+  }
+
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var name=document.getElementById('fname'), phone=document.getElementById('fphone'), consent=document.getElementById('fconsent');
+    var bad=false;
+    [name,phone].forEach(function(f){
+      var empty=!f.value.trim();
+      f.classList.toggle('err',empty); if(empty) bad=true;
+    });
+    if(!consent.checked){ bad=true; consent.parentElement.style.color='var(--brand)'; }
+    else { consent.parentElement.style.color=''; }
+    if(bad){ (name.value.trim()?phone:name).focus(); return; }
+
+    var d={
+      name:name.value.trim(), phone:phone.value.trim(),
+      dir:dirSel.value, budget:document.getElementById('fbudget').value,
+      car:document.getElementById('fcar').value.trim(), comment:document.getElementById('fcomment').value.trim()
+    };
+    var payload={
+      name:d.name, phone:d.phone, dir:d.dir, budget:d.budget, car:d.car, comment:d.comment,
+      consent:consent.checked?1:'',
+      tgconsent:consent.checked?1:'',
+      website:document.getElementById('fwebsite').value
+    };
+
+    if(!window.fetch){ showResult('err',d); return; }
+    submitBtn.disabled=true; submitLabel.textContent='Отправляем…';
+    var ctrl=window.AbortController?new AbortController():null;
+    var timer=ctrl?setTimeout(function(){ ctrl.abort(); },12000):null;
+    var done=function(){
+      if(timer) clearTimeout(timer);
+      submitBtn.disabled=false; submitLabel.textContent='Отправить заявку';
+    };
+    fetch('/lead.php',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(payload),
+      signal:ctrl?ctrl.signal:undefined
+    }).then(function(r){
+      return r.json().catch(function(){ return {ok:false}; });
+    }).then(function(res){
+      if(res&&res.ok){ showResult('ok',d,res.notify); form.reset(); }
+      else { showResult('err',d); }
+      done();
+    }).catch(function(){ showResult('err',d); done(); });
+  });
+
+  okCopy.addEventListener('click',function(){
+    var b=this;
+    copyText(okText.value).then(function(){ b.textContent='Скопировано ✓'; setTimeout(function(){ b.textContent='Скопировать текст заявки'; },2200); })
+      .catch(function(){ okText.hidden=false; okText.select(); b.textContent='Выделите и скопируйте текст'; });
+  });
+  okBack.addEventListener('click',function(){
+    okBox.classList.remove('on'); okBox.classList.remove('ok--err'); form.style.display='';
+    var n=document.getElementById('fname'); if(n) n.focus({preventScroll:true});
+  });
+  ['fname','fphone'].forEach(function(id){
+    document.getElementById(id).addEventListener('input',function(){ this.classList.remove('err'); });
+  });
+
+})();
+</script>
+</body>
+</html>

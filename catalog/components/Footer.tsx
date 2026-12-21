@@ -1,0 +1,1 @@
+export function Footer(){return <footer className="footer"><div><strong>ГОРИЗОНТ АВТО</strong><p>Автомобили из США с аукционов Copart и IAAI. Наличие и стоимость уточняйте перед покупкой.</p></div><p><a href="/politika.html">Политика обработки персональных данных</a> · <a href="/">На главную</a></p></footer>}
