@@ -9,7 +9,7 @@ export function LotCard({ lot }: { lot: Lot }) {
   const soon = startsIn > 0 && startsIn < 48 * 60 * 60 * 1000;
   const title = vehicleTitle(lot);
   const damage = translate(lot.primaryDamage);
-  const price = formatMoney(lot.currentBid ?? 0);
+  const price = lot.currentBid == null ? "Не указана" : formatMoney(lot.currentBid);
   const href = `/lot/${lot.id}`;
 
   return (
