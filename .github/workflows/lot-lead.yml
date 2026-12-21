@@ -1,0 +1,55 @@
+name: Проверка заявки из лота
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: test_user
+          POSTGRES_PASSWORD: test_password
+          POSTGRES_DB: test_catalog
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U test_user -d test_catalog"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    defaults:
+      run:
+        working-directory: catalog
+    env:
+      DATABASE_URL: postgres://test_user:test_password@127.0.0.1:5432/test_catalog
+      TEST_DATABASE_ONLY: '1'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: catalog/package-lock.json
+      - name: Установка зависимостей
+        run: npm ci --no-audit --no-fund
+      - name: Установка тестового браузера
+        run: npx playwright install --with-deps chromium
+      - name: Сборка
+        run: npm run build
+      - name: Подготовка статических файлов
+        run: cp -r .next/static .next/standalone/.next/
+      - name: Проверка калькулятора и заявки
+        run: node tests/lot-lead-test.cjs
+      - name: Снимки теста
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lot-lead-test-screenshots
+          path: catalog/test-result-*.png
+          if-no-files-found: ignore
+          retention-days: 7
