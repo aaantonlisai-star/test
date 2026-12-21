@@ -1,0 +1,64 @@
+name: Проверка реальных аукционов
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: catalog
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: catalog/package-lock.json
+      - name: Установка зависимостей
+        run: npm ci --no-audit --no-fund
+      - name: Проверка по одной странице IAAI и Copart
+        run: |
+          printf '\nexport { directSearch, mapLot };\n' >> parsers/copart.ts
+          mkdir -p tests
+          cat > tests/real-source-check.ts <<'CHECKSCRIPT'
+          // Проверка одной страницы каждого публичного источника, без обхода блокировок.
+          // Никакие ответы не сохраняются в базу и не публикуются.
+          import { fetchIaaiPage, IAAI_QUERIES, parseIaaiHtml } from '../parsers/iaai';
+          import { directSearch, mapLot } from '../parsers/copart';
+          import { auctionImageUrl } from '../lib/images';
+          import type { Lot } from '../lib/types';
+
+          type Result = { source: string; ok: boolean; count: number; fields: Record<string,number>; image: string; error?: string };
+          async function imageStatus(lots: Lot[]): Promise<string> {
+            const raw = lots.find(lot => auctionImageUrl(lot.image))?.image;
+            if (!raw) return 'В выбранной странице нет подходящей ссылки на фото';
+            const url=auctionImageUrl(raw);
+            try {
+              const response=await fetch(url,{method:'GET',redirect:'manual',signal:AbortSignal.timeout(12000)});
+              // Ответ нужен только для статуса и типа; тело не загружаем и не сохраняем.
+              const type=response.headers.get('content-type') || '';
+              await response.body?.cancel();
+              return `HTTP ${response.status}, ${type.startsWith('image/')?'тип изображения':'изображение не подтверждено'}`;
+            } catch {return 'Не удалось проверить фото (сеть или тайм-аут)'}
+          }
+          async function report(source: string, loader: () => Promise<Lot[]>): Promise<Result> {
+            try {
+              const lots=await loader();
+              const fields={model:lots.filter(l=>l.make && l.model).length,year:lots.filter(l=>l.year>0).length,date:lots.filter(l=>!!l.auctionAt&&!Number.isNaN(Date.parse(l.auctionAt))).length,bid:lots.filter(l=>l.currentBid!=null).length,photo:lots.filter(l=>!!auctionImageUrl(l.image)).length};
+              return {source,ok:lots.length>0,count:lots.length,fields,image:await imageStatus(lots),...(lots.length?{}:{error:'Нет обработанных лотов: формат мог измениться или выдача пуста'})};
+            } catch(e) {return {source,ok:false,count:0,fields:{},image:'Не проверено',error:e instanceof Error?e.message.slice(0,250):'Ошибка загрузки'}}
+          }
+          async function main(){
+            const iaai=await report('IAAI',async()=>parseIaaiHtml(await fetchIaaiPage(IAAI_QUERIES[0].facets,1,10),'car'));
+            const copart=await report('Copart',async()=>{const page=await directSearch(['vehicle_type_code:VEHTYPE_V'],0,10);return page.lots.map(lot=>mapLot(lot,'car')).filter((lot):lot is Lot=>!!lot)});
+            for(const r of [iaai,copart]){console.log(`\n=== ${r.source} ===`);console.log('Обработано лотов:',r.count);if(r.error)console.log('Причина:',r.error);else console.log('Заполнены: марка/модель',r.fields.model,'год',r.fields.year,'дата торгов',r.fields.date,'ставка',r.fields.bid,'ссылка на фото',r.fields.photo);console.log('Проверка фото:',r.image)}
+            if(!iaai.ok||!copart.ok){console.error('\nОдин или оба источника не вернули обработанные лоты. Посмотрите причины выше; результат не доказывает, что доступ невозможен с другого сервера.');process.exitCode=1}
+            else console.log('\nОба источника вернули хотя бы по одному обработанному лоту. Это не проверка полноты и прав на использование данных.');
+          }
+          main().catch(e=>{console.error('Ошибка теста:',e instanceof Error?e.message:String(e));process.exitCode=1});
+
+          CHECKSCRIPT
+          npx tsx tests/real-source-check.ts
