@@ -1,0 +1,105 @@
+name: Галерея Copart целиком
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  copart-gallery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: test_user
+          POSTGRES_PASSWORD: test_password
+          POSTGRES_DB: test_catalog
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U test_user -d test_catalog"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    defaults:
+      run:
+        working-directory: catalog
+    env:
+      DATABASE_URL: postgres://test_user:test_password@127.0.0.1:5432/test_catalog
+      TEST_DATABASE_ONLY: '1'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: catalog/package-lock.json
+      - name: Установка зависимостей
+        run: npm ci --no-audit --no-fund
+      - name: Установка браузера
+        run: npx playwright install --with-deps chromium
+      - name: Экспорт функций в тестовой копии
+        run: printf '\nexport { directSearch, mapLot };\n' >> parsers/copart.ts
+      - name: Сборка
+        run: npm run build
+      - name: Подготовка статики
+        run: cp -r .next/static .next/standalone/.next/
+      - name: Проверка реальной галереи
+        run: |
+          cat > tests/copart-seed.ts <<'SEED_SCRIPT'
+          import {directSearch,mapLot} from '../parsers/copart';
+          import {saveLots} from '../lib/db';
+          import {writeFileSync} from 'node:fs';
+          async function main(){
+           if(process.env.TEST_DATABASE_ONLY!=='1')throw Error('Нужна отдельная тестовая база');
+           const result=await directSearch(['vehicle_type_code:VEHTYPE_V'],0,10);
+           const lot=result.lots.map(x=>mapLot(x,'car')).find(x=>x&&x.lotNumber&&x.image);
+           if(!lot)throw Error('В ограниченной выборке нет лота с обложкой');
+           await saveLots([lot],Date.now());
+           writeFileSync('/tmp/copart-lot.json',JSON.stringify({id:lot.id}));
+           console.log('Один лот с обложкой сохранён во временной базе.');
+          }
+          main().then(()=>process.exit(0)).catch(e=>{console.error('Ошибка подготовки лота:',e instanceof Error?e.message:'неизвестно');process.exit(1)});
+
+          SEED_SCRIPT
+          cat > tests/copart-e2e.cjs <<'BROWSER_SCRIPT'
+          const {spawn}=require('node:child_process');const fs=require('node:fs');const http=require('node:http');const path=require('node:path');const assert=require('node:assert/strict');const{chromium}=require('playwright');
+          if(process.env.TEST_DATABASE_ONLY!=='1')throw Error('Только тестовая база');
+          const {id}=JSON.parse(fs.readFileSync('/tmp/copart-lot.json','utf8'));
+          const app=spawn(process.execPath,['.next/standalone/server.js'],{env:{...process.env,PORT:'3100',HOSTNAME:'127.0.0.1'},stdio:'inherit'});
+          let proxy,browser,page;const site=path.resolve(__dirname,'../../site');
+          async function ready(){for(let i=0;i<60;i++){try{if((await fetch('http://127.0.0.1:3100/catalog/api/filters')).ok)return}catch{}await new Promise(r=>setTimeout(r,1000))}throw Error('Не запустился каталог')}
+          function testServer(){return new Promise(resolve=>{proxy=http.createServer((req,res)=>{let u=new URL(req.url,'http://localhost');if(u.pathname.startsWith('/catalog')){let pr=http.request({hostname:'127.0.0.1',port:3100,path:req.url,method:req.method,headers:{...req.headers,host:'localhost:3100'}},r=>{res.writeHead(r.statusCode,r.headers);r.pipe(res)});pr.on('error',()=>{res.writeHead(502);res.end()});req.pipe(pr);return}if(req.method!=='GET'){res.writeHead(403);return res.end('test: disabled')}const name=u.pathname==='/'?'/index.html':u.pathname==='/calculator/'?'/calculator/index.html':u.pathname;const f=path.resolve(site,'.'+name);if(!f.startsWith(site+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile()){res.writeHead(404);return res.end('test asset missing')}res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'text/javascript','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'})[path.extname(f)]||'application/octet-stream');fs.createReadStream(f).pipe(res)}).listen(8080,'127.0.0.1',resolve)})}
+          async function main(){
+           await ready();await testServer();browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});page=await browser.newPage({viewport:{width:1440,height:900}});
+           await page.route('**/*',r=>{const u=new URL(r.request().url());return ['localhost','127.0.0.1','cs.copart.com'].includes(u.hostname)?r.continue():r.abort()});
+           // Запрос к нашей галерее намеренно НЕ подменяется.
+           const galleryResponse=page.waitForResponse(r=>r.url().includes('/catalog/api/lots/')&&r.url().endsWith('/images'),{timeout:60000});
+           await page.goto('http://127.0.0.1:8080/catalog/lot/'+encodeURIComponent(id),{waitUntil:'domcontentloaded'});
+           await page.locator('.lot-head h1').waitFor();
+           const response=await galleryResponse;console.log('Наш API галереи: HTTP',response.status());assert.ok(response.ok(),'API галереи ответил ошибкой');
+           const data=await response.json();const images=Array.isArray(data.images)?data.images:[];console.log('Наш API вернул ссылок на фото:',images.length);
+           if(images.length<2){await page.screenshot({path:'copart-gallery-result.png'});throw Error('В карточку пришло меньше двух фотографий. Это не доказывает отсутствие фото у источника; проверьте API/доступ и конкретный лот.')}
+           const next=page.getByRole('button',{name:'Следующее фото'}).first();await next.waitFor({state:'visible',timeout:15000});
+           await page.locator('.thumbs[aria-busy="false"] button').nth(1).waitFor({state:'visible',timeout:15000});
+           const thumbs=await page.locator('.thumbs button').count();console.log('Миниатюр в карточке:',thumbs);
+           const second=page.locator('.thumbs button').nth(1);assert.equal(await second.getAttribute('aria-pressed'),'false');await next.click();await page.waitForFunction(()=>document.querySelectorAll('.thumbs button')[1]?.getAttribute('aria-pressed')==='true',null,{timeout:10000});
+           console.log('Переключение на вторую фотографию: работает.');
+           // Учитываем, что ссылка и фактическая загрузка изображения — разные вещи.
+           try{await page.waitForFunction(()=>{let i=document.querySelector('.photo-open img[alt]:not([alt=""])');return i&&i.complete&&i.naturalWidth>0},null,{timeout:15000});console.log('Изображение в браузере: загружено')}catch{await page.screenshot({path:'copart-gallery-result.png'});throw Error('Ссылка на фото есть, но изображение в браузере не загрузилось')}
+           await page.screenshot({path:'copart-gallery-result.png'});
+          }
+          main().catch(async e=>{console.error('Ошибка проверки:',e instanceof Error?e.message:String(e));if(page)try{await page.screenshot({path:'copart-gallery-result.png'})}catch{}process.exitCode=1}).finally(async()=>{if(browser)await browser.close();if(proxy)await new Promise(r=>proxy.close(r));app.kill('SIGTERM')});
+
+          BROWSER_SCRIPT
+          npx tsx tests/copart-seed.ts
+          node tests/copart-e2e.cjs
+      - name: Снимок карточки
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: copart-gallery-result
+          path: catalog/copart-gallery-result.png
+          if-no-files-found: ignore
+          retention-days: 3
