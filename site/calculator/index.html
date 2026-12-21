@@ -396,7 +396,7 @@ input:focus,select:focus{border-color:var(--primary)!important;box-shadow:0 0 0 
 @media(max-width:560px){.hz-lead .form{padding:22px 18px}.hz-lead .f2{grid-template-columns:1fr;gap:0}}
 
 </style>
-<script>if(new URLSearchParams(location.search).get('lotembed')==='1'){document.documentElement.classList.add('hz-lot-embed')}</script><style>html.hz-lot-embed .hz-nav,html.hz-lot-embed .hz-lead,html.hz-lot-embed .hz-footer,html.hz-lot-embed header.header{display:none!important}html.hz-lot-embed .hz-wrap{padding-top:12px}</style></head>
+<script>if(new URLSearchParams(location.search).get('lotembed')==='1'){document.documentElement.classList.add('hz-lot-embed')}</script><style>html.hz-lot-embed .hz-nav,html.hz-lot-embed .hz-footer,html.hz-lot-embed header.header{display:none!important}html.hz-lot-embed .hz-wrap{padding-top:12px}</style></head>
 <body>
 <div class="hz-nav"><div class="hz-nav__in">
   <a class="hz-brand" href="/" aria-label="Горизонт Авто — главная"><img src="/assets/img/logo-mark.webp" alt="" width="40" height="29"><strong>ГОРИЗОНТ<i>&nbsp;АВТО</i><small>АВТО ПОД ЗАКАЗ</small></strong></a>
@@ -409,6 +409,7 @@ input:focus,select:focus{border-color:var(--primary)!important;box-shadow:0 0 0 
 
 </header>
 <p class="hz-rate" id="hz-rate" role="status">Загружаем курсы НБ РБ…</p>
+<p class="hz-rate" id="lot-default-warning" role="status" hidden></p>
 <main class="layout">
   <div class="form-col">
 
@@ -769,7 +770,7 @@ input:focus,select:focus{border-color:var(--primary)!important;box-shadow:0 0 0 
             </select>
           </div>
         </div>
-        <div class="fg"><label for="fcar">Марка, модель или ссылка на лот</label><input class="fi" id="fcar" name="car" type="text" placeholder="Например: Chevrolet Equinox 2024+ или ссылка на Copart"></div>
+        <div class="fg"><label for="fcar">Марка, модель или ссылка на лот</label><input class="fi" id="fcar" name="car" type="text" placeholder="Например: Chevrolet Equinox 2024+ или ссылка на Copart"><small id="lot-link-hint" hidden>Ссылка на этот лот будет добавлена к заявке автоматически, даже если вы измените поле.</small></div>
         <div class="fg"><label for="fcomment">Комментарий</label><textarea class="fi" id="fcomment" name="comment" placeholder="Комплектация, пробег, цвет, сроки — всё, что важно"></textarea></div>
         <label class="cons"><input type="checkbox" id="fconsent" name="consent" value="1" required><span>Соглашаюсь с условиями обработки персональных данных в соответствии с <a href="/politika.html" target="_blank" rel="noopener">политикой обработки персональных данных</a>.</span></label>
         <button type="submit" class="btn btn--p btn--full" id="leadSubmit"><span id="leadSubmitLabel">Отправить заявку</span>
@@ -1837,8 +1838,30 @@ function initAntonCalculator() {
   calculate();
 
   if (new URLSearchParams(location.search).get('lotembed') === '1') {
-    const auction = new URLSearchParams(location.search).get('auction');
+    const params = new URLSearchParams(location.search);
+    const auction = params.get('auction');
     if (auction === 'IAAI' || auction === 'Copart') { $('auction-company-select').value = auction; updateAuctionCompany(); }
+    const engine = params.get('engine');
+    if (engine === 'fuel' || engine === 'hybrid' || engine === 'bev') {
+      const radio = document.querySelector('input[name="rb-engine"][value="' + engine + '"]');
+      if (radio) { radio.checked = true; onEngineChange(); }
+    }
+    const notice = $('lot-default-warning');
+    if (notice) {
+      notice.textContent = (engine === 'fuel' || engine === 'hybrid' || engine === 'bev' ? 'Тип двигателя выбран по данным лота. ' : 'Тип двигателя не распознан, используется вариант по умолчанию. ') + 'Проверьте его, возраст и точный объём, право на льготу, ставку и доставку: часть значений задана по умолчанию.';
+      notice.hidden = false;
+    }
+    // Льгота применяется только по выбору клиента, а не по предположению.
+    const discount = $('rb-discount');
+    if (discount) { discount.checked = false; calculateRbCustoms(); }
+    const lotId = params.get('lot') || '';
+    if (/^(?:copart|iaai)-[A-Za-z0-9_-]{1,80}$/.test(lotId)) {
+      const car = $('fcar');
+      if (car) { car.value = location.origin + '/catalog/lot/' + encodeURIComponent(lotId); car.defaultValue = car.value; }
+      const lotHint = $('lot-link-hint'); if (lotHint) lotHint.hidden = false;
+      const direction = $('fdir');
+      if (direction) { direction.value = 'США'; Array.from(direction.options).forEach(function(option){ option.defaultSelected = option.value === 'США'; }); }
+    }
   }
   fetchExchangeRates();
 }
@@ -1858,6 +1881,9 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 <script>
 (function(){
   var dirSel=document.getElementById('fdir');
+  var paramsForLead = new URLSearchParams(location.search);
+  var lotForLead = paramsForLead.get('lotembed') === '1' ? (paramsForLead.get('lot') || '') : '';
+  var lotHrefForLead = /^(?:copart|iaai)-[A-Za-z0-9_-]{1,80}$/.test(lotForLead) ? location.origin + '/catalog/lot/' + encodeURIComponent(lotForLead) : '';
   var reduceMo=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* ---------- form ---------- */
   var form=document.getElementById('leadForm'), okBox=document.getElementById('okBox'),
@@ -1925,6 +1951,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       dir:dirSel.value, budget:document.getElementById('fbudget').value,
       car:document.getElementById('fcar').value.trim(), comment:document.getElementById('fcomment').value.trim()
     };
+    if(lotHrefForLead && d.car.indexOf(lotHrefForLead) !== 0) d.car = lotHrefForLead + (d.car ? ' — ' + d.car : '');
     var payload={
       name:d.name, phone:d.phone, dir:d.dir, budget:d.budget, car:d.car, comment:d.comment,
       consent:consent.checked?1:'',

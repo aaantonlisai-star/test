@@ -32,6 +32,14 @@ function SpecPanel({ rows }: { rows: { label: string; value: ReactNode; price?: 
   );
 }
 
+function calculatorEngine(fuel: string): "fuel" | "hybrid" | "bev" | "unknown" {
+  const value = fuel.trim().replace(/\s+/g, " ").toUpperCase();
+  if (["ELECTRIC", "ELECTRIC VEHICLE", "BEV", "EV"].includes(value)) return "bev";
+  if (["HYBRID", "HYBRID ELECTRIC", "HYBRID ELECTRIC VEHICLE", "HEV", "PHEV", "PLUG-IN HYBRID", "PLUG IN HYBRID"].includes(value)) return "hybrid";
+  if (["GAS", "GASOLINE", "PETROL", "DIESEL", "FLEXIBLE", "FLEXIBLE FUEL", "FLEX FUEL"].includes(value)) return "fuel";
+  return "unknown";
+}
+
 export default async function LotPage({ params }: { params: Promise<{ id: string }> }) {
   const id = (await params).id;
   const lot = await getLot(id);
@@ -76,7 +84,7 @@ export default async function LotPage({ params }: { params: Promise<{ id: string
               { label: "VIN", value: lot.vin || "Скрыт аукционом" },
               { label: "Год", value: lot.year ? String(lot.year) : "" },
               { label: "Топливо", value: textValue(translate(lot.fuel)) },
-              { label: "Двигатель", value: textValue(lot.engine) },
+              { label: "Двигатель", value: textValue(translate(lot.engine)) },
               { label: "КПП", value: textValue(translate(lot.transmission)) },
               { label: "Привод", value: textValue(translate(lot.drive)) },
               { label: "Цвет", value: textValue(translate(lot.color)) },
@@ -110,8 +118,8 @@ export default async function LotPage({ params }: { params: Promise<{ id: string
       </div>
       <section className="section section--tight calc-lot">
         <h2>Расчёт стоимости автомобиля</h2>
-        <p>Расчёт ориентировочный. Проверьте ставку, комплектацию и параметры доставки. Текущая ставка не является итоговой ценой покупки.</p>
-        <CalculatorFrame auction={lot.source === "iaai" ? "IAAI" : "Copart"} />
+        <p>Расчёт ориентировочный. Проверьте тип двигателя, возраст и точный объём, право на льготу, ставку и параметры доставки. Тип двигателя указан автоматически только когда его удалось определить; текущая ставка не является итоговой ценой покупки.</p>
+        <CalculatorFrame auction={lot.source === "iaai" ? "IAAI" : "Copart"} lotId={lot.id} engine={calculatorEngine(lot.fuel)} />
         <p><a href="/calculator/" target="_blank" rel="noreferrer">Открыть калькулятор отдельно</a></p>
       </section>
       {related.length > 0 ? (

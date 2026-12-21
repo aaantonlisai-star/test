@@ -89,6 +89,7 @@ const PHRASES: Record<string, string> = {
   "FOUR-WHEEL DRIVE": "Полный привод",
   "FOUR WHEEL DRIVE": "Полный привод",
   "4X4": "Полный привод",
+  "4X4 W/REAR WHEEL DRV": "4×4 / задний привод",
   "SALVAGE TITLE": "Salvage",
   "CLEAN TITLE": "Чистый титул",
   "NON-REPAIRABLE": "Не подлежит ремонту",
