@@ -1,0 +1,19 @@
+[Unit]
+Description=Horizont test catalog
+After=network.target postgresql.service
+
+[Service]
+User=horizont-test
+Group=horizont-test
+WorkingDirectory=/opt/horizont-test/catalog/.next/standalone
+Environment=NODE_ENV=production
+Environment=HOSTNAME=127.0.0.1
+Environment=PORT=3100
+Environment=NEXT_TELEMETRY_DISABLED=1
+Environment=DATABASE_URL=postgresql://horizont-test@localhost/horizont_test?host=%%2Fvar%%2Frun%%2Fpostgresql
+ExecStart=/usr/bin/node /opt/horizont-test/catalog/.next/standalone/server.js
+Restart=on-failure
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
