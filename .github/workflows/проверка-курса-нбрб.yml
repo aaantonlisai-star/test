@@ -70,3 +70,22 @@ jobs:
           })().catch(e=>{console.error(e);process.exitCode=1;server.close();});
           SCRIPT
           node /tmp/rate-check.cjs
+      - name: Проверить калькулятор с имитацией ответов НБ РБ
+        if: always()
+        run: |
+          cat > /tmp/rate-simulation.cjs <<'SCRIPT'
+          const http=require('node:http'),fs=require('node:fs');
+          const {chromium}=require(process.cwd()+'/node_modules/playwright');
+          const html=fs.readFileSync('../site/calculator/index.html');
+          const server=http.createServer((req,res)=>{if(req.method!=='GET'){res.writeHead(403);res.end();return}if(req.url.startsWith('/calculator/')){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(html);return}res.writeHead(404);res.end()});
+          (async()=>{await new Promise(r=>server.listen(8080,'127.0.0.1',r));let browser;
+          try {browser=await chromium.launch({headless:true,args:['--no-sandbox']});let failures=0;
+          for(const scenario of ['успешный ответ','ошибка соединения'])for(const mode of ['обычный','лот']){
+            const page=await browser.newPage();page.on('pageerror',e=>console.log('Ошибка JavaScript: '+e.message));
+            await page.route('**/*',r=>{const u=new URL(r.request().url());if(r.request().method()!=='GET')return r.abort();if(u.hostname==='127.0.0.1')return r.continue();if(u.hostname==='api.nbrb.by'&&/\/exrates\/rates\/(USD|EUR)$/.test(u.pathname)){if(scenario==='ошибка соединения')return r.abort('failed');const rate=u.pathname.endsWith('/USD')?3.2:3.6;return r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({Cur_OfficialRate:rate,Date:'2026-01-01T00:00:00'})})}return r.abort();});
+            await page.goto('http://127.0.0.1:8080/calculator/'+(mode==='лот'?'?lotembed=1&auction=Copart&engine=fuel':''),{waitUntil:'domcontentloaded'});
+            try{await page.waitForFunction(()=>{let t=document.querySelector('#kurs-loading')?.textContent||'';return t.includes('НБ РБ')||t.includes('по умолчанию')},{timeout:12000});const status=await page.locator('#kurs-loading').textContent(),usd=Number(await page.locator('#kurs').inputValue()),eur=Number(await page.locator('#kurs2').inputValue());const ok=scenario==='успешный ответ'?status.includes('НБ РБ')&&usd===3.2&&eur===1.125:status.includes('по умолчанию')&&usd===3.04&&eur===1.0764;console.log(`${mode}, ${scenario}: ${status}; USD/BYN=${usd}; EUR/USD=${eur}; ${ok?'OK':'ОШИБКА'}`);if(!ok)failures++}catch(e){console.log(`${mode}, ${scenario}: ${e.message}`);failures++}await page.close();}
+          if(failures)process.exitCode=1;
+          }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}})().catch(e=>{console.error(e);process.exitCode=1;server.close()});
+          SCRIPT
+          node /tmp/rate-simulation.cjs
